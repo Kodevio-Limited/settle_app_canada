@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:latlong2/latlong.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
+import '../../core/utils/map_launcher.dart';
 import '../../core/widgets/figma_onboarding_widgets.dart';
 import '../../core/widgets/settle_button.dart';
 import 'partner_data.dart';
@@ -170,7 +172,25 @@ class PartnerDetailScreen extends StatelessWidget {
                         ),
                       ),
                     ),
-                    const SizedBox(height: 4),
+                    const SizedBox(height: 6),
+                    InteractiveMapPreview(
+                      height: 170,
+                      query: data.name,
+                      center: const LatLng(43.5890, -79.6441),
+                      mapPins: const [
+                        MapPinData(
+                          label: '1',
+                          title: 'Office 1 · Square One / City Centre',
+                          position: LatLng(43.5918, -79.6422),
+                        ),
+                        MapPinData(
+                          label: '2',
+                          title: 'Office 2 · Hurontario',
+                          position: LatLng(43.5855, -79.6410),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 10),
                     FigmaSoftOutlineButton(
                       label: 'See all on the map',
                       onPressed: () => context.push('/nearby'),
