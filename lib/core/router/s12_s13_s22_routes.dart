@@ -2,6 +2,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../features/partners/how_partners_screen.dart';
 import '../../features/partners/legal_help_screen.dart';
+import '../../features/partners/partner_data.dart';
 import '../../features/partners/partner_detail_screen.dart';
 import '../../features/pathways/all_professions_screen.dart';
 import '../../features/pathways/pathway_data.dart';
@@ -21,7 +22,9 @@ final List<RouteBase> s12S13S22Routes = [
   // S13: Partners & Legal help
   GoRoute(
     path: '/partner-detail',
-    builder: (context, state) => const PartnerDetailScreen(),
+    builder: (context, state) => PartnerDetailScreen(
+      partner: state.extra as PartnerDetailData?,
+    ),
   ),
   GoRoute(
     path: '/how-partners',

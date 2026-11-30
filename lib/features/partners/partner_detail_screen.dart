@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
@@ -9,18 +10,22 @@ import 'partner_data.dart';
 
 /// 13.1 Partner detail (sponsored).
 class PartnerDetailScreen extends StatelessWidget {
-  const PartnerDetailScreen({super.key});
+  final PartnerDetailData? partner;
+  const PartnerDetailScreen({super.key, this.partner});
 
   @override
   Widget build(BuildContext context) {
-    const partner = defaultSponsoredPartner;
+    final data = partner ?? defaultSponsoredPartner;
     return Scaffold(
       backgroundColor: AppColors.bg,
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
           children: [
-            FigmaSubPageHeader(onBack: () => context.canPop() ? context.pop() : context.go("/home"), title: 'Partner detail'),
+            FigmaSubPageHeader(
+              onBack: () => context.canPop() ? context.pop() : context.go('/legal-help'),
+              title: 'Partner detail',
+            ),
             const SizedBox(height: 16),
             FigmaSurfaceCard(
               child: Column(
@@ -29,11 +34,11 @@ class PartnerDetailScreen extends StatelessWidget {
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                     decoration: BoxDecoration(
-                      color: AppColors.dark100,
+                      color: AppColors.dark50,
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Text(
-                      partner.category,
+                      data.category,
                       style: AppTypography.caption1.copyWith(
                         color: AppColors.dark300,
                         fontWeight: FontWeight.w600,
@@ -42,17 +47,13 @@ class PartnerDetailScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 12),
                   Text(
-                    partner.name,
-                    style: AppTypography.h3.copyWith(
-                      color: AppColors.mainFont,
-                    ),
+                    data.name,
+                    style: AppTypography.h3.copyWith(color: AppColors.mainFont),
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    partner.summary,
-                    style: AppTypography.body2.copyWith(
-                      color: AppColors.dark300,
-                    ),
+                    data.summary,
+                    style: AppTypography.body2.copyWith(color: AppColors.dark300),
                   ),
                 ],
               ),
@@ -63,13 +64,11 @@ class PartnerDetailScreen extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'What they offer',
-                    style: AppTypography.h5.copyWith(
-                      color: AppColors.mainFont,
-                    ),
+                    'What they offer newcomers',
+                    style: AppTypography.h5.copyWith(color: AppColors.mainFont),
                   ),
                   const SizedBox(height: 10),
-                  ...partner.whatTheyOffer.map(
+                  ...data.whatTheyOffer.map(
                     (item) => Padding(
                       padding: const EdgeInsets.only(bottom: 8),
                       child: Row(
@@ -97,9 +96,21 @@ class PartnerDetailScreen extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 16),
-            FigmaNoticeBanner(child: Text(partner.disclosure)),
-            const SizedBox(height: 20),
-            SettleButton(
+            FigmaNoticeBanner(child: Text(data.disclosure)),
+            const SizedBox(height: 16),
+            if (data.websiteUrl != null) ...[
+              SettleButton(
+                label: 'Visit official register / website',
+                onPressed: () async {
+                  await launchUrl(
+                    Uri.parse(data.websiteUrl!),
+                    mode: LaunchMode.externalApplication,
+                  );
+                },
+              ),
+              const SizedBox(height: 10),
+            ],
+            FigmaSoftOutlineButton(
               label: 'How we choose partners',
               onPressed: () => context.push('/how-partners'),
             ),

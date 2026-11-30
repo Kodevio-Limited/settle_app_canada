@@ -156,17 +156,17 @@ class HelpScreen extends StatelessWidget {
                     _buildLinkRow(
                       'Licensed immigration consultants (CICC)',
                       showBorder: true,
-                      onTap: () => context.push('/help/how-guidance'),
+                      onTap: () => context.push('/legal-help'),
                     ),
                     _buildLinkRow(
                       'Lawyers & paralegals (Law Society)',
                       showBorder: true,
-                      onTap: () => context.push('/help/how-guidance'),
+                      onTap: () => context.push('/legal-help'),
                     ),
                     _buildLinkRow(
                       'Community legal clinics',
                       showBorder: false,
-                      onTap: () => context.push('/help/how-guidance'),
+                      onTap: () => context.push('/legal-help'),
                     ),
                   ],
                 ),
