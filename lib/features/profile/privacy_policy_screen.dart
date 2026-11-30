@@ -4,7 +4,7 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
 import '../../core/widgets/figma_onboarding_widgets.dart';
 
-/// 8.12 Terms and Privacy Policy screen.
+/// 8.12 Terms and Privacy Policy.
 class PrivacyPolicyScreen extends StatelessWidget {
   const PrivacyPolicyScreen({super.key});
 
@@ -21,6 +21,12 @@ class PrivacyPolicyScreen extends StatelessWidget {
     'Your precise location',
   ];
 
+  static const _yourChoices = [
+    'Download your data any time',
+    'Pause or delete your account inside the app',
+    'Turn off reminders, nearby services or anonymous stats',
+  ];
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -30,10 +36,15 @@ class PrivacyPolicyScreen extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
           children: [
             Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 FigmaCircleBackButton(
                   onPressed: () =>
                       context.canPop() ? context.pop() : context.go('/settings'),
+                ),
+                FigmaCircleActionButton(
+                  icon: const Icon(Icons.more_horiz_rounded),
+                  onPressed: () => context.push('/task-more'),
                 ),
               ],
             ),
@@ -60,46 +71,15 @@ class PrivacyPolicyScreen extends StatelessWidget {
               style: AppTypography.body2.copyWith(color: AppColors.dark300),
             ),
             const SizedBox(height: 16),
-            _BulletSectionCard(
-              title: 'What we keep',
-              items: _whatWeKeep,
-              dotColor: AppColors.secondary,
-            ),
-            const SizedBox(height: 12),
+            _BulletSectionCard(title: 'What we keep', bullets: _whatWeKeep),
+            const SizedBox(height: 14),
             _BulletSectionCard(
               title: 'What we never collect',
-              items: _neverCollect,
-              dotColor: AppColors.red,
+              bullets: _neverCollect,
             ),
-            const SizedBox(height: 12),
-            FigmaSurfaceCard(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Your choices',
-                    style: AppTypography.h5.copyWith(color: AppColors.mainFont),
-                  ),
-                  const SizedBox(height: 8),
-                  _ChoiceLinkRow(
-                    label: 'Download your data any time',
-                    onTap: () => context.push('/data-export'),
-                    showBorder: true,
-                  ),
-                  _ChoiceLinkRow(
-                    label: 'Pause or delete your account inside the app',
-                    onTap: () => context.push('/deactivate'),
-                    showBorder: true,
-                  ),
-                  _ChoiceLinkRow(
-                    label: 'Turn off reminders, nearby services or anonymous stats',
-                    onTap: () => context.push('/privacy-data'),
-                    showBorder: false,
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 14),
+            _BulletSectionCard(title: 'Your choices', bullets: _yourChoices),
+            const SizedBox(height: 14),
             FigmaSurfaceCard(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -108,43 +88,73 @@ class PrivacyPolicyScreen extends StatelessWidget {
                     'Full documents',
                     style: AppTypography.h5.copyWith(color: AppColors.mainFont),
                   ),
-                  const SizedBox(height: 8),
-                  _ChoiceLinkRow(
-                    label: 'Privacy Policy [full text from counsel]',
-                    onTap: () => ScaffoldMessenger.of(context)
-                      ..clearSnackBars()
-                      ..showSnackBar(
-                        const SnackBar(
-                          duration: Duration(seconds: 2),
-                          content: Text('Full Privacy Policy document'),
-                        ),
+                  const SizedBox(height: 10),
+                  InkWell(
+                    onTap: () => _showDocDialog(
+                      context,
+                      'Privacy Policy [full text from counsel]',
+                      'Data stored in Canada. Questions: [privacy email]. Settle never asks for government ID numbers, passport/document uploads, or precise GPS location.',
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 10),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              'Privacy Policy [full text from counsel]',
+                              style: AppTypography.body2.copyWith(
+                                fontWeight: FontWeight.w600,
+                                color: AppColors.mainFont,
+                              ),
+                            ),
+                          ),
+                          const Icon(
+                            Icons.chevron_right_rounded,
+                            color: AppColors.dark200,
+                          ),
+                        ],
                       ),
-                    showBorder: true,
+                    ),
                   ),
-                  _ChoiceLinkRow(
-                    label: 'Terms of Use [full text from counsel]',
-                    onTap: () => ScaffoldMessenger.of(context)
-                      ..clearSnackBars()
-                      ..showSnackBar(
-                        const SnackBar(
-                          duration: Duration(seconds: 2),
-                          content: Text('Full Terms of Use document'),
-                        ),
+                  const Divider(height: 1, color: AppColors.divider),
+                  InkWell(
+                    onTap: () => _showDocDialog(
+                      context,
+                      'Terms of Use [full text from counsel]',
+                      'Settle provides general organization guidance for newcomers to Canada and is not legal, immigration, or financial advice.',
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 10),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              'Terms of Use [full text from counsel]',
+                              style: AppTypography.body2.copyWith(
+                                fontWeight: FontWeight.w600,
+                                color: AppColors.mainFont,
+                              ),
+                            ),
+                          ),
+                          const Icon(
+                            Icons.chevron_right_rounded,
+                            color: AppColors.dark200,
+                          ),
+                        ],
                       ),
-                    showBorder: false,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    'Data stored in Canada. Questions: [privacy email].',
+                    style: AppTypography.caption1.copyWith(
+                      color: AppColors.dark300,
+                    ),
                   ),
                 ],
               ),
             ),
             const SizedBox(height: 14),
-            Text(
-              'Data stored in Canada. Questions: [privacy email].',
-              style: AppTypography.caption1.copyWith(
-                color: AppColors.mainFont,
-                fontWeight: FontWeight.w500,
-              ),
-            ),
-            const SizedBox(height: 6),
             Text(
               'General information to help you organize. Not immigration, legal or financial advice. Always confirm on the official source.',
               style: AppTypography.caption1.copyWith(color: AppColors.dark300),
@@ -154,18 +164,28 @@ class PrivacyPolicyScreen extends StatelessWidget {
       ),
     );
   }
+
+  void _showDocDialog(BuildContext context, String title, String body) {
+    showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(title),
+        content: Text(body),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(),
+            child: const Text('Close'),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 class _BulletSectionCard extends StatelessWidget {
   final String title;
-  final List<String> items;
-  final Color dotColor;
-
-  const _BulletSectionCard({
-    required this.title,
-    required this.items,
-    required this.dotColor,
-  });
+  final List<String> bullets;
+  const _BulletSectionCard({required this.title, required this.bullets});
 
   @override
   Widget build(BuildContext context) {
@@ -178,7 +198,7 @@ class _BulletSectionCard extends StatelessWidget {
             style: AppTypography.h5.copyWith(color: AppColors.mainFont),
           ),
           const SizedBox(height: 10),
-          for (int i = 0; i < items.length; i++) ...[
+          for (int i = 0; i < bullets.length; i++) ...[
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -187,61 +207,23 @@ class _BulletSectionCard extends StatelessWidget {
                   child: Container(
                     width: 6,
                     height: 6,
-                    decoration: BoxDecoration(
-                      color: dotColor,
+                    decoration: const BoxDecoration(
+                      color: AppColors.red,
                       shape: BoxShape.circle,
                     ),
                   ),
                 ),
                 Expanded(
                   child: Text(
-                    items[i],
+                    bullets[i],
                     style: AppTypography.body2.copyWith(color: AppColors.dark300),
                   ),
                 ),
               ],
             ),
-            if (i < items.length - 1) const SizedBox(height: 8),
+            if (i < bullets.length - 1) const SizedBox(height: 8),
           ],
         ],
-      ),
-    );
-  }
-}
-
-class _ChoiceLinkRow extends StatelessWidget {
-  final String label;
-  final VoidCallback onTap;
-  final bool showBorder;
-
-  const _ChoiceLinkRow({
-    required this.label,
-    required this.onTap,
-    required this.showBorder,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 12),
-        decoration: BoxDecoration(
-          border: showBorder
-              ? const Border(bottom: BorderSide(color: AppColors.divider))
-              : null,
-        ),
-        child: Row(
-          children: [
-            Expanded(
-              child: Text(
-                label,
-                style: AppTypography.body2.copyWith(color: AppColors.mainFont),
-              ),
-            ),
-            const Icon(Icons.chevron_right_rounded, color: AppColors.dark200),
-          ],
-        ),
       ),
     );
   }

@@ -172,44 +172,60 @@ class _LanguageAccessScreenState extends State<LanguageAccessScreen> {
                         ),
                       ),
                     ),
-                    FigmaSurfaceCard(
-                      padding: const EdgeInsets.all(16),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.end,
-                        children: [
-                          Text(
-                            'الأوراق الرسمية',
-                            style: AppTypography.caption1.copyWith(
-                              fontFamily: AppTypography.fontArabic,
-                              fontWeight: FontWeight.w600,
-                              color: AppColors.red,
-                            ),
+                    SizedBox(
+                      width: double.infinity,
+                      child: Directionality(
+                        textDirection: TextDirection.rtl,
+                        child: FigmaSurfaceCard(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 14,
                           ),
-                          const SizedBox(height: 4),
-                          Text(
-                            'قدّم طلب رقم التأمين الاجتماعي',
-                            style: AppTypography.body2Bold.copyWith(
-                              fontFamily: AppTypography.fontArabic,
-                              fontSize: 17,
-                              color: AppColors.primary,
-                            ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              Text(
+                                'الأوراق الرسمية',
+                                textAlign: TextAlign.right,
+                                style: AppTypography.caption1.copyWith(
+                                  fontFamily: AppTypography.fontArabic,
+                                  fontWeight: FontWeight.w600,
+                                  color: AppColors.red,
+                                ),
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                'قدّم طلب رقم التأمين الاجتماعي',
+                                textAlign: TextAlign.right,
+                                style: AppTypography.body2Bold.copyWith(
+                                  fontFamily: AppTypography.fontArabic,
+                                  fontSize: 17,
+                                  color: AppColors.primary,
+                                ),
+                              ),
+                              const SizedBox(height: 2),
+                              Directionality(
+                                textDirection: TextDirection.ltr,
+                                child: Text(
+                                  'Social Insurance Number (SIN)',
+                                  textAlign: TextAlign.right,
+                                  style: AppTypography.caption1.copyWith(
+                                    color: AppColors.dark200,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                'لـ: ليلى، عمر · ٣ مكاتب قريبة',
+                                textAlign: TextAlign.right,
+                                style: AppTypography.body2.copyWith(
+                                  fontFamily: AppTypography.fontArabic,
+                                  color: AppColors.dark300,
+                                ),
+                              ),
+                            ],
                           ),
-                          const SizedBox(height: 2),
-                          Text(
-                            'Social Insurance Number (SIN)',
-                            style: AppTypography.caption1.copyWith(
-                              color: AppColors.dark200,
-                            ),
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                            'لـ: ليلى، عمر · ٣ مكاتب قريبة',
-                            style: AppTypography.body2.copyWith(
-                              fontFamily: AppTypography.fontArabic,
-                              color: AppColors.dark300,
-                            ),
-                          ),
-                        ],
+                        ),
                       ),
                     ),
                     const SizedBox(height: 14),
@@ -223,7 +239,16 @@ class _LanguageAccessScreenState extends State<LanguageAccessScreen> {
                           ),
                         ),
                         InkWell(
-                          onTap: () {},
+                          onTap: () {
+                            ScaffoldMessenger.of(context)
+                              ..clearSnackBars()
+                              ..showSnackBar(
+                                const SnackBar(
+                                  duration: Duration(seconds: 2),
+                                  content: Text('Language suggestion noted'),
+                                ),
+                              );
+                          },
                           child: Text(
                             'Suggest a language',
                             style: AppTypography.caption1.copyWith(
