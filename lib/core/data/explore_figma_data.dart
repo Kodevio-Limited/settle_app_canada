@@ -59,6 +59,8 @@ class ExploreDetailPageData {
   final List<ExploreGridCell> grid;
   final String sectionTitle;
   final List<String> bullets;
+  final String? secondSectionTitle;
+  final List<String> secondBullets;
   final bool numbered;
   final String primaryLabel;
   final String? primaryRoute;
@@ -80,6 +82,8 @@ class ExploreDetailPageData {
     required this.grid,
     required this.sectionTitle,
     required this.bullets,
+    this.secondSectionTitle,
+    this.secondBullets = const [],
     this.numbered = false,
     required this.primaryLabel,
     this.primaryRoute,
@@ -488,13 +492,19 @@ const Map<String, ExploreDetailPageData> kExploreDetailPages = {
     ],
     sectionTitle: 'Why newcomers go',
     bullets: [
-      'Free outdoor skating rink in winter and wading pool in summer',
-      'Free festivals, movies and concerts all year',
-      'Right beside Central Library and Square One',
+      'Free concerts, festivals and cultural events through the year',
+      'An outdoor skating rink in winter — try your first skate',
+      'Next to the Central Library and Square One',
+    ],
+    secondSectionTitle: 'Before you go',
+    secondBullets: [
+      'Check the events calendar for dates and rink hours',
+      'Skate rental or bring your own — dress warmly',
+      'Accessible paths and washrooms nearby [confirm]',
     ],
     primaryLabel: 'Directions',
     sourceTitle: 'Official site · City of Mississauga',
-    sourceSubtitle: 'Celebration Square · Last verified [DATE]',
+    sourceSubtitle: 'Celebration Square events · Last verified [DATE]',
   ),
   'rattray-marsh': ExploreDetailPageData(
     id: 'rattray-marsh',
@@ -892,3 +902,4 @@ const Map<String, ExploreDetailPageData> kExploreDetailPages = {
     sourceSubtitle: 'Settle is paid to show this offer.',
   ),
 };
+

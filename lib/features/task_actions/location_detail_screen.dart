@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
+import '../../core/utils/map_launcher.dart';
 import '../../core/widgets/figma_onboarding_widgets.dart';
 
 class LocationDetailScreen extends StatelessWidget {
@@ -25,50 +26,40 @@ class LocationDetailScreen extends StatelessWidget {
           // Hero Map Banner with Floating Figma Back Button
           Stack(
             children: [
-              SizedBox(
+              InteractiveMapPreview(
                 height: 220,
-                width: double.infinity,
-                child: Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    Image.asset(
-                      'assets/images/map_preview.png',
-                      fit: BoxFit.cover,
-                      errorBuilder: (_, __, ___) => Container(
-                        color: const Color(0xFFE9E9EC),
-                      ),
-                    ),
-                    Center(
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Container(
-                            width: 40,
-                            height: 40,
-                            decoration: const BoxDecoration(
-                              color: AppColors.primary,
-                              shape: BoxShape.circle,
-                            ),
-                            child: Center(
-                              child: Container(
-                                width: 12,
-                                height: 12,
-                                decoration: const BoxDecoration(
-                                  color: Colors.white,
-                                  shape: BoxShape.circle,
-                                ),
+                query: title,
+                pins: [
+                  Center(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Container(
+                          width: 40,
+                          height: 40,
+                          decoration: const BoxDecoration(
+                            color: AppColors.primary,
+                            shape: BoxShape.circle,
+                          ),
+                          child: Center(
+                            child: Container(
+                              width: 12,
+                              height: 12,
+                              decoration: const BoxDecoration(
+                                color: Colors.white,
+                                shape: BoxShape.circle,
                               ),
                             ),
                           ),
-                          CustomPaint(
-                            size: const Size(12, 10),
-                            painter: _TrianglePainter(color: AppColors.primary),
-                          ),
-                        ],
-                      ),
+                        ),
+                        CustomPaint(
+                          size: const Size(12, 10),
+                          painter: _TrianglePainter(color: AppColors.primary),
+                        ),
+                      ],
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
               SafeArea(
                 child: Padding(
@@ -173,14 +164,7 @@ class LocationDetailScreen extends StatelessWidget {
                           icon: Icons.near_me_outlined,
                           label: 'Directions',
                           isPrimary: true,
-                          onTap: () {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(
-                                content:
-                                    Text('Starting turn-by-turn navigation...'),
-                              ),
-                            );
-                          },
+                          onTap: () => openInMaps(context, title),
                         ),
                       ),
                       const SizedBox(width: 10),

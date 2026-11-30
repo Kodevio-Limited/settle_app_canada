@@ -105,9 +105,14 @@ class ExploreScreen extends ConsumerWidget {
                       ),
                     ),
                     const SizedBox(height: 6),
-                    Text(
-                      'Free entry for your first year',
-                      style: AppTypography.h2.copyWith(color: Colors.white),
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        'Free entry for your first year',
+                        maxLines: 1,
+                        style: AppTypography.h2.copyWith(color: Colors.white),
+                      ),
                     ),
                     const SizedBox(height: 6),
                     Text(
@@ -259,7 +264,13 @@ class _SectionHeader extends StatelessWidget {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(title, style: AppTypography.h3.copyWith(color: AppColors.mainFont)),
+        Expanded(
+          child: Text(
+            title,
+            style: AppTypography.h3.copyWith(color: AppColors.mainFont),
+          ),
+        ),
+        const SizedBox(width: 8),
         GestureDetector(
           onTap: onSeeAll,
           child: Text(

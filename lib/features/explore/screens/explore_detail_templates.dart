@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/data/explore_figma_data.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
+import '../../../core/utils/map_launcher.dart';
 import '../../../core/widgets/figma_onboarding_widgets.dart';
 import '../../../core/widgets/settle_button.dart';
 import '../providers/explore_providers.dart';
@@ -365,6 +366,48 @@ class ExploreDetailTemplateScreen extends ConsumerWidget {
                 ],
               ),
             ),
+            if (data.secondSectionTitle != null && data.secondBullets.isNotEmpty) ...[
+              const SizedBox(height: 12),
+              FigmaSurfaceCard(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      data.secondSectionTitle!,
+                      style: AppTypography.h3.copyWith(color: AppColors.mainFont),
+                    ),
+                    const SizedBox(height: 10),
+                    for (int i = 0; i < data.secondBullets.length; i++) ...[
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.only(top: 6, right: 10),
+                            child: Container(
+                              width: 6,
+                              height: 6,
+                              decoration: const BoxDecoration(
+                                color: AppColors.red,
+                                shape: BoxShape.circle,
+                              ),
+                            ),
+                          ),
+                          Expanded(
+                            child: Text(
+                              data.secondBullets[i],
+                              style: AppTypography.body2.copyWith(
+                                color: AppColors.dark300,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      if (i < data.secondBullets.length - 1) const SizedBox(height: 8),
+                    ],
+                  ],
+                ),
+              ),
+            ],
             const SizedBox(height: 16),
             Row(
               children: [
@@ -374,6 +417,8 @@ class ExploreDetailTemplateScreen extends ConsumerWidget {
                     onPressed: () {
                       if (data.primaryRoute != null) {
                         context.push(data.primaryRoute!);
+                      } else if (data.primaryLabel == 'Directions') {
+                        openInMaps(context, data.title);
                       } else {
                         ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(content: Text(data.primaryLabel)),

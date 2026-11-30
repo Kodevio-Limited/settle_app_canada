@@ -51,3 +51,4 @@ lines.append("};")
 out = ROOT / "lib" / "core" / "data" / "explore_verbatim_data.dart"
 out.write_text("\n".join(lines) + "\n", encoding="utf-8")
 print(f"Generated verbatim Explore strings for {len(ROUTE_TO_HTML)} routes.")
+

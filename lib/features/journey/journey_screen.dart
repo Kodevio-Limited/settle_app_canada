@@ -5,6 +5,7 @@ import '../../core/router/navigation_helpers.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
 import '../onboarding/onboarding_provider.dart';
+import 'providers/journey_progress_provider.dart';
 
 class JourneyScreen extends ConsumerStatefulWidget {
   const JourneyScreen({super.key});
@@ -19,6 +20,7 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> {
   @override
   Widget build(BuildContext context) {
     final onboardingState = ref.watch(onboardingProvider);
+    final doneStages = ref.watch(stageDoneProvider);
     final destinationCity = onboardingState.city.isNotEmpty
         ? onboardingState.city
         : 'Mississauga';
@@ -172,29 +174,41 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> {
                         stageId: '1',
                         stageNumber: 1,
                         title: 'Status & arrival documents',
-                        subtitle: 'Done · 3 of 3',
-                        subtitleColor: AppColors.secondary,
-                        isDone: true,
-                        isInProgress: false,
+                        subtitle: doneStages.contains('1')
+                            ? 'Done · 3 of 3'
+                            : '3 tasks · arrival documents',
+                        subtitleColor: doneStages.contains('1')
+                            ? AppColors.secondary
+                            : AppColors.dark300,
+                        isDone: doneStages.contains('1'),
+                        isInProgress: !doneStages.contains('1'),
                       ),
                       _buildTimelineStage(
                         context,
                         stageId: '2',
                         stageNumber: 2,
                         title: 'Paperwork',
-                        subtitle: 'In progress · 1 of 4 · SIN, health cards, tax',
-                        subtitleColor: AppColors.red,
-                        isDone: false,
-                        isInProgress: true,
+                        subtitle: doneStages.contains('2')
+                            ? 'Done · 4 of 4'
+                            : 'In progress · 1 of 4 · SIN, health cards, tax',
+                        subtitleColor: doneStages.contains('2')
+                            ? AppColors.secondary
+                            : AppColors.red,
+                        isDone: doneStages.contains('2'),
+                        isInProgress: !doneStages.contains('2'),
                       ),
                       _buildTimelineStage(
                         context,
                         stageId: '3',
                         stageNumber: 3,
                         title: 'Housing',
-                        subtitle: '8 tasks · finding a place, lease, moving in',
-                        subtitleColor: AppColors.dark300,
-                        isDone: false,
+                        subtitle: doneStages.contains('3')
+                            ? 'Done · 8 of 8'
+                            : '8 tasks · finding a place, lease, moving in',
+                        subtitleColor: doneStages.contains('3')
+                            ? AppColors.secondary
+                            : AppColors.dark300,
+                        isDone: doneStages.contains('3'),
                         isInProgress: false,
                       ),
                       _buildTimelineStage(
@@ -202,9 +216,13 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> {
                         stageId: '4',
                         stageNumber: 4,
                         title: 'School, college & university',
-                        subtitle: '16 tasks · Sami, Nour, Yasmin',
-                        subtitleColor: AppColors.dark300,
-                        isDone: false,
+                        subtitle: doneStages.contains('4')
+                            ? 'Done · 16 of 16'
+                            : '16 tasks · Sami, Nour, Yasmin',
+                        subtitleColor: doneStages.contains('4')
+                            ? AppColors.secondary
+                            : AppColors.dark300,
+                        isDone: doneStages.contains('4'),
                         isInProgress: false,
                       ),
                       _buildTimelineStage(
@@ -212,9 +230,13 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> {
                         stageId: '5',
                         stageNumber: 5,
                         title: 'Car & driving',
-                        subtitle: '9 tasks · Layla, Omar',
-                        subtitleColor: AppColors.dark300,
-                        isDone: false,
+                        subtitle: doneStages.contains('5')
+                            ? 'Done · 9 of 9'
+                            : '9 tasks · Layla, Omar',
+                        subtitleColor: doneStages.contains('5')
+                            ? AppColors.secondary
+                            : AppColors.dark300,
+                        isDone: doneStages.contains('5'),
                         isInProgress: false,
                       ),
                       _buildTimelineStage(
@@ -222,10 +244,13 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> {
                         stageId: '6',
                         stageNumber: 6,
                         title: 'Insurance',
-                        subtitle:
-                            '5 tasks · auto, tenant, health gap, benefits',
-                        subtitleColor: AppColors.dark300,
-                        isDone: false,
+                        subtitle: doneStages.contains('6')
+                            ? 'Done · 5 of 5'
+                            : '5 tasks · auto, tenant, health gap, benefits',
+                        subtitleColor: doneStages.contains('6')
+                            ? AppColors.secondary
+                            : AppColors.dark300,
+                        isDone: doneStages.contains('6'),
                         isInProgress: false,
                       ),
                       _buildTimelineStage(
@@ -233,10 +258,13 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> {
                         stageId: '7',
                         stageNumber: 7,
                         title: 'Health care',
-                        subtitle:
-                            '8 tasks · family doctor, clinics, prescriptions',
-                        subtitleColor: AppColors.dark300,
-                        isDone: false,
+                        subtitle: doneStages.contains('7')
+                            ? 'Done · 8 of 8'
+                            : '8 tasks · family doctor, clinics, prescriptions',
+                        subtitleColor: doneStages.contains('7')
+                            ? AppColors.secondary
+                            : AppColors.dark300,
+                        isDone: doneStages.contains('7'),
                         isInProgress: false,
                       ),
                       _buildTimelineStage(
@@ -244,9 +272,13 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> {
                         stageId: '8',
                         stageNumber: 8,
                         title: 'Money & benefits',
-                        subtitle: '8 tasks · bank, credit, benefits, taxes',
-                        subtitleColor: AppColors.dark300,
-                        isDone: false,
+                        subtitle: doneStages.contains('8')
+                            ? 'Done · 8 of 8'
+                            : '8 tasks · bank, credit, benefits, taxes',
+                        subtitleColor: doneStages.contains('8')
+                            ? AppColors.secondary
+                            : AppColors.dark300,
+                        isDone: doneStages.contains('8'),
                         isInProgress: false,
                       ),
                       _buildTimelineStage(
@@ -254,9 +286,13 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> {
                         stageId: '9',
                         stageNumber: 9,
                         title: 'Work & credentials',
-                        subtitle: '8 tasks · résumé, rights, P.Eng. licence',
-                        subtitleColor: AppColors.dark300,
-                        isDone: false,
+                        subtitle: doneStages.contains('9')
+                            ? 'Done · 8 of 8'
+                            : '8 tasks · résumé, rights, P.Eng. licence',
+                        subtitleColor: doneStages.contains('9')
+                            ? AppColors.secondary
+                            : AppColors.dark300,
+                        isDone: doneStages.contains('9'),
                         isInProgress: false,
                       ),
                       _buildTimelineStage(
@@ -264,9 +300,13 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> {
                         stageId: '10',
                         stageNumber: 10,
                         title: 'Community & belonging',
-                        subtitle: '2 tasks · library, local groups',
-                        subtitleColor: AppColors.dark300,
-                        isDone: false,
+                        subtitle: doneStages.contains('10')
+                            ? 'Done · 2 of 2'
+                            : '2 tasks · library, local groups',
+                        subtitleColor: doneStages.contains('10')
+                            ? AppColors.secondary
+                            : AppColors.dark300,
+                        isDone: doneStages.contains('10'),
                         isInProgress: false,
                       ),
                     ],
@@ -291,60 +331,35 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> {
     required bool isDone,
     required bool isInProgress,
   }) {
-    Widget indicator;
-    if (isDone) {
-      indicator = Container(
+    final Widget indicator = GestureDetector(
+      onTap: () => ref.read(stageDoneProvider.notifier).toggle(stageId),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 240),
+        curve: Curves.easeOut,
         width: 32,
         height: 32,
-        decoration: const BoxDecoration(
-          color: AppColors.secondary,
-          shape: BoxShape.circle,
-        ),
-        child: const Icon(
-          Icons.check_rounded,
-          size: 17,
-          color: Colors.white,
-        ),
-      );
-    } else if (isInProgress) {
-      indicator = Container(
-        width: 32,
-        height: 32,
-        decoration: const BoxDecoration(
-          color: AppColors.primary,
+        decoration: BoxDecoration(
+          color: isDone
+              ? AppColors.secondary
+              : isInProgress
+                  ? AppColors.primary
+                  : AppColors.dark50,
           shape: BoxShape.circle,
         ),
         alignment: Alignment.center,
-        child: Text(
-          '$stageNumber',
-          style: const TextStyle(
-            fontFamily: AppTypography.fontBody,
-            fontSize: 13.5,
-            fontWeight: FontWeight.w600,
-            color: Colors.white,
-          ),
-        ),
-      );
-    } else {
-      indicator = Container(
-        width: 32,
-        height: 32,
-        decoration: const BoxDecoration(
-          color: AppColors.dark50,
-          shape: BoxShape.circle,
-        ),
-        alignment: Alignment.center,
-        child: Text(
-          '$stageNumber',
-          style: TextStyle(
-            fontFamily: AppTypography.fontBody,
-            fontSize: stageNumber >= 10 ? 12.5 : 13.5,
-            fontWeight: FontWeight.w600,
-            color: AppColors.dark200,
-          ),
-        ),
-      );
-    }
+        child: isDone
+            ? const Icon(Icons.check_rounded, size: 17, color: Colors.white)
+            : Text(
+                '$stageNumber',
+                style: TextStyle(
+                  fontFamily: AppTypography.fontBody,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
+                  color: isInProgress ? Colors.white : AppColors.dark300,
+                ),
+              ),
+      ),
+    );
 
     return InkWell(
       onTap: () => context.pushSafe('/stages/$stageId'),

@@ -1,13 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 import '../../core/router/navigation_helpers.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
 import '../../core/widgets/figma_onboarding_widgets.dart';
+import '../journey/providers/journey_progress_provider.dart';
 import 'models/stage_data.dart';
 
-class StageDetailScreen extends StatelessWidget {
+class StageDetailScreen extends ConsumerWidget {
   final String stageId;
 
   const StageDetailScreen({
@@ -43,8 +45,9 @@ class StageDetailScreen extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final stage = _findStage(stageId) ?? allStagesData[0];
+    final isStageDone = ref.watch(stageDoneProvider).contains(stage.id);
 
     Color tagColor = AppColors.red;
     if (stage.tag.contains('Done')) {
@@ -71,6 +74,24 @@ class StageDetailScreen extends StatelessWidget {
                     context.go('/journey');
                   }
                 },
+                trailing: AnimatedContainer(
+                  duration: const Duration(milliseconds: 220),
+                  decoration: BoxDecoration(
+                    color: isStageDone ? AppColors.secondary : AppColors.dark50,
+                    shape: BoxShape.circle,
+                  ),
+                  child: IconButton(
+                    tooltip: isStageDone ? 'Stage done' : 'Mark stage done',
+                    icon: Icon(
+                      Icons.check_rounded,
+                      size: 20,
+                      color: isStageDone ? Colors.white : AppColors.dark200,
+                    ),
+                    onPressed: () {
+                      ref.read(stageDoneProvider.notifier).toggle(stage.id);
+                    },
+                  ),
+                ),
               ),
               const SizedBox(height: 16),
 

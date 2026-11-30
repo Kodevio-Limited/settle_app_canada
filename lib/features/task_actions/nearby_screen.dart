@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
+import '../../core/utils/map_launcher.dart';
 import '../../core/widgets/figma_onboarding_widgets.dart';
 
 class NearbyScreen extends StatefulWidget {
@@ -112,11 +113,39 @@ class _NearbyScreenState extends State<NearbyScreen> {
                   child: Stack(
                     fit: StackFit.expand,
                     children: [
-                      Image.asset(
-                        'assets/images/map_preview.png',
-                        fit: BoxFit.cover,
-                        errorBuilder: (_, __, ___) => Container(
-                          color: const Color(0xFFE9E9EC),
+                      InteractiveViewer(
+                        minScale: 1.0,
+                        maxScale: 3.0,
+                        child: Image.asset(
+                          'assets/images/map_preview.png',
+                          fit: BoxFit.cover,
+                          errorBuilder: (_, __, ___) => Container(
+                            color: const Color(0xFFE9E9EC),
+                          ),
+                        ),
+                      ),
+                      Positioned(
+                        right: 10,
+                        bottom: 10,
+                        child: Material(
+                          color: AppColors.primary,
+                          borderRadius: BorderRadius.circular(999),
+                          child: InkWell(
+                            onTap: () => openInMaps(context, 'Service Canada Mississauga'),
+                            borderRadius: BorderRadius.circular(999),
+                            child: const Padding(
+                              padding: EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                              child: Text(
+                                'Open in Maps',
+                                style: TextStyle(
+                                  fontFamily: AppTypography.fontBody,
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w600,
+                                  color: Colors.white,
+                                ),
+                              ),
+                            ),
+                          ),
                         ),
                       ),
                       Positioned(
@@ -378,13 +407,7 @@ class _NearbyScreenState extends State<NearbyScreen> {
               Expanded(
                 flex: 4,
                 child: InkWell(
-                  onTap: () {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text('Opening directions in maps...'),
-                      ),
-                    );
-                  },
+                  onTap: () => openInMaps(context, 'Service Canada'),
                   borderRadius: BorderRadius.circular(30),
                   child: Container(
                     height: 44,

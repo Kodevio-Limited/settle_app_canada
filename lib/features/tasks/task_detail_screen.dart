@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/router/navigation_helpers.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
+import '../../core/utils/map_launcher.dart';
 import '../../core/widgets/figma_onboarding_widgets.dart';
 import '../../core/widgets/settle_button.dart';
 import 'models/task_data.dart';
@@ -564,33 +565,21 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
                 ],
 
                 if (task.hasMap) ...[
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(16),
-                    child: SizedBox(
-                      height: 156,
-                      child: Stack(
-                        fit: StackFit.expand,
-                        children: [
-                          Image.asset(
-                            'assets/images/map_preview.png',
-                            fit: BoxFit.cover,
-                            errorBuilder: (_, __, ___) => Container(
-                              color: const Color(0xFFE9E9EC),
-                            ),
-                          ),
-                          Positioned(
-                            right: 110,
-                            top: 26,
-                            child: _buildMapPin('1'),
-                          ),
-                          Positioned(
-                            left: 64,
-                            top: 52,
-                            child: _buildMapPin('2'),
-                          ),
-                        ],
+                  InteractiveMapPreview(
+                    height: 156,
+                    query: '${task.title} Mississauga',
+                    pins: [
+                      Positioned(
+                        right: 110,
+                        top: 26,
+                        child: _buildMapPin('1'),
                       ),
-                    ),
+                      Positioned(
+                        left: 64,
+                        top: 52,
+                        child: _buildMapPin('2'),
+                      ),
+                    ],
                   ),
                   const SizedBox(height: 12),
                 ],
