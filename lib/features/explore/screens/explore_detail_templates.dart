@@ -306,9 +306,14 @@ class ExploreDetailTemplateScreen extends ConsumerWidget {
               InkWell(
                 onTap: () {
                   Clipboard.setData(ClipboardData(text: data.promoCode!));
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text('Copied ${data.promoCode}')),
-                  );
+                  ScaffoldMessenger.of(context)
+                    ..clearSnackBars()
+                    ..showSnackBar(
+                      SnackBar(
+                        duration: const Duration(seconds: 2),
+                        content: Text('Copied ${data.promoCode}'),
+                      ),
+                    );
                 },
                 borderRadius: BorderRadius.circular(18),
                 child: Container(
@@ -478,16 +483,46 @@ class ExploreDetailTemplateScreen extends ConsumerWidget {
               children: [
                 Expanded(
                   child: SettleButton(
-                    label: data.primaryLabel,
-                    onPressed: () {
-                      if (data.primaryRoute != null) {
+                    label: data.primaryLabel == 'Add to calendar' &&
+                            ref.watch(exploreCalendarProvider).containsKey(data.id)
+                        ? 'Added to calendar'
+                        : data.primaryLabel,
+                    onPressed: () async {
+                      if (data.primaryLabel == 'Add to calendar') {
+                        final now = DateTime.now();
+                        final picked = await showDatePicker(
+                          context: context,
+                          initialDate: now,
+                          firstDate: now.subtract(const Duration(days: 1)),
+                          lastDate: now.add(const Duration(days: 365)),
+                          confirmText: 'Save',
+                        );
+                        if (picked == null || !context.mounted) return;
+                        ref
+                            .read(exploreCalendarProvider.notifier)
+                            .saveEvent(data.id, picked);
+                        ScaffoldMessenger.of(context)
+                          ..clearSnackBars()
+                          ..showSnackBar(
+                            const SnackBar(
+                              duration: Duration(seconds: 2),
+                              content: Text('Added to calendar'),
+                            ),
+                          );
+                        if (context.canPop()) context.pop();
+                      } else if (data.primaryRoute != null) {
                         context.push(data.primaryRoute!);
                       } else if (data.primaryLabel == 'Directions') {
                         openInMaps(context, data.title);
                       } else {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(content: Text(data.primaryLabel)),
-                        );
+                        ScaffoldMessenger.of(context)
+                          ..clearSnackBars()
+                          ..showSnackBar(
+                            SnackBar(
+                              duration: const Duration(seconds: 2),
+                              content: Text(data.primaryLabel),
+                            ),
+                          );
                       }
                     },
                   ),
@@ -500,20 +535,16 @@ class ExploreDetailTemplateScreen extends ConsumerWidget {
                       onPressed: () {
                         final added =
                             ref.read(exploreSavedProvider.notifier).toggle(data.id);
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: Text(
-                              added ? 'Saved · View saved' : 'Removed from saved',
+                        ScaffoldMessenger.of(context)
+                          ..clearSnackBars()
+                          ..showSnackBar(
+                            SnackBar(
+                              duration: const Duration(seconds: 2),
+                              content: Text(
+                                added ? 'Saved to your list' : 'Removed from saved',
+                              ),
                             ),
-                            action: added
-                                ? SnackBarAction(
-                                    label: 'View saved',
-                                    onPressed: () =>
-                                        context.push('/explore-saved'),
-                                  )
-                                : null,
-                          ),
-                        );
+                          );
                       },
                     ),
                   ),
@@ -555,13 +586,16 @@ class ExploreDetailTemplateScreen extends ConsumerWidget {
                     onPressed: () {
                       final added =
                           ref.read(exploreSavedProvider.notifier).toggle(data.id);
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: Text(
-                            added ? 'Saved · View saved' : 'Removed from saved',
+                      ScaffoldMessenger.of(context)
+                        ..clearSnackBars()
+                        ..showSnackBar(
+                          SnackBar(
+                            duration: const Duration(seconds: 2),
+                            content: Text(
+                              added ? 'Saved to your list' : 'Removed from saved',
+                            ),
                           ),
-                        ),
-                      );
+                        );
                     },
                     child: Text(
                       isSaved ? 'Saved offer' : 'Save offer',

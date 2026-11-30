@@ -4,14 +4,21 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
 import '../../core/widgets/figma_onboarding_widgets.dart';
 
-class CalendarScreen extends StatelessWidget {
+class CalendarScreen extends StatefulWidget {
   const CalendarScreen({super.key});
+
+  @override
+  State<CalendarScreen> createState() => _CalendarScreenState();
+}
+
+class _CalendarScreenState extends State<CalendarScreen> {
+  int _selectedDay = 29;
 
   @override
   Widget build(BuildContext context) {
     const greenDotDays = {16, 17, 18, 20};
     const todayDay = 28;
-    const selectedDay = 29;
+    final selectedDay = _selectedDay;
     const plannedDays = {30};
 
     return Scaffold(
@@ -158,71 +165,74 @@ class CalendarScreen extends StatelessWidget {
                         final hasGreenDot = greenDotDays.contains(dayNum);
                         final hasPlannedDot = plannedDays.contains(dayNum);
 
-                        return Container(
-                          decoration: isSelected
-                              ? const BoxDecoration(
-                                  color: AppColors.primary,
-                                  shape: BoxShape.circle,
-                                )
-                              : null,
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Text(
-                                '$dayNum',
-                                style: TextStyle(
-                                  fontFamily: AppTypography.fontBody,
-                                  fontSize: 14,
-                                  fontWeight: (isSelected || isToday)
-                                      ? FontWeight.w600
-                                      : FontWeight.w400,
-                                  color: isSelected
-                                      ? Colors.white
-                                      : isToday
-                                          ? AppColors.red
-                                          : AppColors.mainFont,
-                                ),
-                              ),
-                              const SizedBox(height: 2),
-                              if (isSelected)
-                                Container(
-                                  width: 4,
-                                  height: 4,
-                                  decoration: const BoxDecoration(
-                                    shape: BoxShape.circle,
-                                    color: Colors.white,
-                                  ),
-                                )
-                              else if (isToday)
-                                Container(
-                                  width: 4,
-                                  height: 4,
-                                  decoration: const BoxDecoration(
-                                    shape: BoxShape.circle,
-                                    color: AppColors.red,
-                                  ),
-                                )
-                              else if (hasGreenDot)
-                                Container(
-                                  width: 4,
-                                  height: 4,
-                                  decoration: const BoxDecoration(
-                                    shape: BoxShape.circle,
-                                    color: AppColors.secondary,
-                                  ),
-                                )
-                              else if (hasPlannedDot)
-                                Container(
-                                  width: 4,
-                                  height: 4,
-                                  decoration: const BoxDecoration(
-                                    shape: BoxShape.circle,
+                        return GestureDetector(
+                          onTap: () => setState(() => _selectedDay = dayNum),
+                          child: Container(
+                            decoration: isSelected
+                                ? const BoxDecoration(
                                     color: AppColors.primary,
+                                    shape: BoxShape.circle,
+                                  )
+                                : null,
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Text(
+                                  '$dayNum',
+                                  style: TextStyle(
+                                    fontFamily: AppTypography.fontBody,
+                                    fontSize: 14,
+                                    fontWeight: (isSelected || isToday)
+                                        ? FontWeight.w600
+                                        : FontWeight.w400,
+                                    color: isSelected
+                                        ? Colors.white
+                                        : isToday
+                                            ? AppColors.red
+                                            : AppColors.mainFont,
                                   ),
-                                )
-                              else
-                                const SizedBox(height: 4),
-                            ],
+                                ),
+                                const SizedBox(height: 2),
+                                if (isSelected)
+                                  Container(
+                                    width: 4,
+                                    height: 4,
+                                    decoration: const BoxDecoration(
+                                      shape: BoxShape.circle,
+                                      color: Colors.white,
+                                    ),
+                                  )
+                                else if (isToday)
+                                  Container(
+                                    width: 4,
+                                    height: 4,
+                                    decoration: const BoxDecoration(
+                                      shape: BoxShape.circle,
+                                      color: AppColors.red,
+                                    ),
+                                  )
+                                else if (hasGreenDot)
+                                  Container(
+                                    width: 4,
+                                    height: 4,
+                                    decoration: const BoxDecoration(
+                                      shape: BoxShape.circle,
+                                      color: AppColors.secondary,
+                                    ),
+                                  )
+                                else if (hasPlannedDot)
+                                  Container(
+                                    width: 4,
+                                    height: 4,
+                                    decoration: const BoxDecoration(
+                                      shape: BoxShape.circle,
+                                      color: AppColors.primary,
+                                    ),
+                                  )
+                                else
+                                  const SizedBox(height: 4),
+                              ],
+                            ),
                           ),
                         );
                       },

@@ -55,3 +55,17 @@ final exploreSavedProvider =
     StateNotifierProvider<ExploreSavedNotifier, Set<String>>(
   (ref) => ExploreSavedNotifier(),
 );
+
+/// Calendar-saved Explore event IDs mapped to their chosen DateTime.
+class ExploreCalendarNotifier extends StateNotifier<Map<String, DateTime>> {
+  ExploreCalendarNotifier() : super(const {});
+
+  void saveEvent(String id, DateTime date) {
+    state = {...state, id: date};
+  }
+}
+
+final exploreCalendarProvider =
+    StateNotifierProvider<ExploreCalendarNotifier, Map<String, DateTime>>(
+  (ref) => ExploreCalendarNotifier(),
+);
