@@ -47,3 +47,7 @@ final taskDoneProvider =
     StateNotifierProvider<TaskDoneNotifier, Set<String>>(
   (ref) => TaskDoneNotifier(),
 );
+
+/// Remembers the Stage ID and exact StageTask title that opened a task flow.
+final lastOpenedStageIdProvider = StateProvider<String?>((ref) => null);
+final lastOpenedTaskTitleProvider = StateProvider<String?>((ref) => null);

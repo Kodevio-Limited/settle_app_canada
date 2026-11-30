@@ -199,12 +199,14 @@ class StageDetailScreen extends ConsumerWidget {
                     return _buildTaskRow(
                       context,
                       ref,
+                      stageId: stage.id,
                       task: task,
                       defaultNumber: index + 1,
                       isLast: isLast,
-                      isDoneOverride: doneTasks.contains(
-                        task.title.trim().toLowerCase(),
-                      ),
+                      isDoneOverride: isStageDone ||
+                          doneTasks.contains(
+                            task.title.trim().toLowerCase(),
+                          ),
                     );
                   }),
                 ),
@@ -225,6 +227,7 @@ class StageDetailScreen extends ConsumerWidget {
   Widget _buildTaskRow(
     BuildContext context,
     WidgetRef ref, {
+    required String stageId,
     required StageTask task,
     required int defaultNumber,
     required bool isLast,
@@ -289,6 +292,8 @@ class StageDetailScreen extends ConsumerWidget {
 
     return InkWell(
       onTap: () {
+        ref.read(lastOpenedStageIdProvider.notifier).state = stageId;
+        ref.read(lastOpenedTaskTitleProvider.notifier).state = task.title;
         final titleLower = task.title.toLowerCase();
         if (titleLower.contains('pr card')) {
           context.push('/task-status');

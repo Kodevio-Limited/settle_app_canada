@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 import '../../core/router/navigation_helpers.dart';
@@ -6,8 +7,9 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
 import '../../core/widgets/figma_onboarding_widgets.dart';
 import '../../core/widgets/settle_button.dart';
+import '../journey/providers/journey_progress_provider.dart';
 
-class TaskDoneScreen extends StatelessWidget {
+class TaskDoneScreen extends ConsumerWidget {
   final String personName;
   final String taskName;
 
@@ -18,7 +20,7 @@ class TaskDoneScreen extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return Scaffold(
       backgroundColor: AppColors.bg,
       body: SafeArea(
@@ -183,28 +185,17 @@ class TaskDoneScreen extends StatelessWidget {
                         SettleButton(
                           label: 'Back to my plan',
                           onPressed: () {
-                            final router = GoRouter.of(context);
-                            // Pop TaskDone + DonePicker + TaskDetail back to opener (StageDetail/Journey or Home)
-                            while (context.canPop()) {
-                              final loc = router.routerDelegate
-                                  .currentConfiguration.uri
-                                  .toString();
-                              if (loc == '/task-done' ||
-                                  loc == '/done-picker' ||
-                                  loc.startsWith('/task')) {
-                                context.pop();
-                              } else {
-                                break;
-                              }
+                            final stageId =
+                                ref.read(lastOpenedStageIdProvider);
+                            if (stageId != null && stageId.isNotEmpty) {
+                              ref
+                                  .read(lastOpenedStageIdProvider.notifier)
+                                  .state = null;
+                              context.go('/journey');
+                              context.push('/stages/$stageId');
+                              return;
                             }
-                            final after = router.routerDelegate
-                                .currentConfiguration.uri
-                                .toString();
-                            if (after == '/task-done' ||
-                                after == '/done-picker' ||
-                                after.startsWith('/task')) {
-                              context.go('/home');
-                            }
+                            context.go('/home');
                           },
                         ),
                         const SizedBox(height: 6),

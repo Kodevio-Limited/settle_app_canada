@@ -331,7 +331,11 @@ class HomeScreen extends ConsumerWidget {
                       subtitle: 'Layla, Omar, Yasmin · This week · 3 nearby',
                       isDone: doneTasks.contains('apply for your sin'),
                       hasDivider: true,
-                      onTap: () => context.push('/task-sin'),
+                      onTap: () {
+                        ref.read(lastOpenedStageIdProvider.notifier).state = null;
+                        ref.read(lastOpenedTaskTitleProvider.notifier).state = 'Apply for your SIN';
+                        context.push('/task-sin');
+                      },
                     ),
                     _buildActionItem(
                       icon: Icons.favorite_border_rounded,
@@ -341,7 +345,11 @@ class HomeScreen extends ConsumerWidget {
                       subtitle: 'Everyone · ServiceOntario · 2 nearby',
                       isDone: doneTasks.contains('apply for ontario health cards'),
                       hasDivider: true,
-                      onTap: () => context.push('/tasks/${Uri.encodeComponent('Apply for Ontario health cards')}'),
+                      onTap: () {
+                        ref.read(lastOpenedStageIdProvider.notifier).state = null;
+                        ref.read(lastOpenedTaskTitleProvider.notifier).state = 'Apply for Ontario health cards';
+                        context.push('/tasks/${Uri.encodeComponent('Apply for Ontario health cards')}');
+                      },
                     ),
                     _buildActionItem(
                       icon: Icons.school_outlined,
@@ -351,7 +359,11 @@ class HomeScreen extends ConsumerWidget {
                       subtitle: 'Sami, Nour · Peel school boards',
                       isDone: doneTasks.contains('register sami & nour for school'),
                       hasDivider: false,
-                      onTap: () => context.push('/task-school'),
+                      onTap: () {
+                        ref.read(lastOpenedStageIdProvider.notifier).state = null;
+                        ref.read(lastOpenedTaskTitleProvider.notifier).state = 'Register Sami & Nour for school';
+                        context.push('/task-school');
+                      },
                     ),
                   ],
                 ),
