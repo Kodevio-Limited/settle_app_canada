@@ -33,6 +33,24 @@ void main() {
     expect(find.text('Newcomer welcome coffee'), findsOneWidget);
   });
 
+  testWidgets('ExploreSavedScreen (20.9) displays 3 places + 1 offer and filters', (tester) async {
+    await tester.pumpWidget(_wrap(const ExploreSavedScreen()));
+    expect(find.text('Mississauga Celebration Square'), findsOneWidget);
+    expect(find.text('[Offer] on winter coats and boots'), findsOneWidget);
+    await tester.tap(find.text('Offers'));
+    await tester.pump();
+    expect(find.text('[Offer] on winter coats and boots'), findsOneWidget);
+    expect(find.text('Mississauga Celebration Square'), findsNothing);
+  });
+
+  testWidgets('ExploreOfferDetail (20.8) renders promo code and actions', (tester) async {
+    await tester.pumpWidget(
+      _wrap(ExploreDetailTemplateScreen(data: kExploreDetailPages['partner-winter-coats']!)),
+    );
+    expect(find.text('[CODE]'), findsOneWidget);
+    expect(find.text('Copy code'), findsOneWidget);
+  });
+
   testWidgets('ExploreCityScreen updates exploreCityProvider', (tester) async {
     final container = ProviderContainer();
     await tester.pumpWidget(

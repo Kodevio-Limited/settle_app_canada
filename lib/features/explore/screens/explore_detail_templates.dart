@@ -229,29 +229,54 @@ class ExploreDetailTemplateScreen extends ConsumerWidget {
                 ),
               ],
             ),
-            const SizedBox(height: 14),
-            Container(
-              height: 140,
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: [data.bannerStart, data.bannerEnd],
+            if (!data.isSponsored) ...[
+              const SizedBox(height: 14),
+              Container(
+                height: 140,
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [data.bannerStart, data.bannerEnd],
+                  ),
+                  borderRadius: BorderRadius.circular(18),
                 ),
-                borderRadius: BorderRadius.circular(18),
+                alignment: Alignment.bottomLeft,
+                child: Icon(data.bannerIcon, color: Colors.white, size: 32),
               ),
-              alignment: Alignment.bottomLeft,
-              child: Icon(data.bannerIcon, color: Colors.white, size: 32),
-            ),
+            ],
             const SizedBox(height: 16),
-            Text(
-              data.eyebrow,
-              style: AppTypography.caption1.copyWith(
-                color: AppColors.red,
-                fontWeight: FontWeight.w700,
-                letterSpacing: 0.6,
-              ),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  data.eyebrow,
+                  style: AppTypography.caption1.copyWith(
+                    color: AppColors.red,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 0.6,
+                  ),
+                ),
+                if (data.isSponsored)
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 3,
+                    ),
+                    decoration: BoxDecoration(
+                      color: AppColors.dark50,
+                      borderRadius: BorderRadius.circular(6),
+                    ),
+                    child: Text(
+                      'Sponsored',
+                      style: AppTypography.caption1.copyWith(
+                        color: AppColors.dark300,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+              ],
             ),
             const SizedBox(height: 4),
             Text(
@@ -261,6 +286,13 @@ class ExploreDetailTemplateScreen extends ConsumerWidget {
                 fontSize: 28,
               ),
             ),
+            if (data.promoCode != null) ...[
+              const SizedBox(height: 6),
+              Text(
+                data.sourceTitle,
+                style: AppTypography.body2.copyWith(color: AppColors.dark300),
+              ),
+            ],
             if (data.tags.isNotEmpty) ...[
               const SizedBox(height: 10),
               Wrap(
@@ -271,36 +303,62 @@ class ExploreDetailTemplateScreen extends ConsumerWidget {
             ],
             if (data.promoCode != null) ...[
               const SizedBox(height: 14),
-              FigmaSurfaceCard(
+              InkWell(
                 onTap: () {
                   Clipboard.setData(ClipboardData(text: data.promoCode!));
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(content: Text('Copied ${data.promoCode}')),
                   );
                 },
-                child: Column(
-                  children: [
-                    Text(
-                      'YOUR CODE',
-                      style: AppTypography.caption1.copyWith(
-                        color: AppColors.dark200,
-                        letterSpacing: 0.6,
+                borderRadius: BorderRadius.circular(18),
+                child: Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 20,
+                    vertical: 20,
+                  ),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(18),
+                    border: Border.all(
+                      color: AppColors.dark200,
+                      width: 1.5,
+                    ),
+                  ),
+                  child: Column(
+                    children: [
+                      Text(
+                        'Your code',
+                        style: AppTypography.caption1.copyWith(
+                          color: AppColors.dark200,
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 6),
-                    Text(
-                      data.promoCode!,
-                      style: AppTypography.h2.copyWith(color: AppColors.mainFont),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      'Copy code',
-                      style: AppTypography.caption1.copyWith(
-                        color: AppColors.primary,
-                        decoration: TextDecoration.underline,
+                      const SizedBox(height: 6),
+                      Text(
+                        data.promoCode!,
+                        style: AppTypography.h1.copyWith(
+                          color: AppColors.mainFont,
+                          letterSpacing: 1.5,
+                        ),
                       ),
-                    ),
-                  ],
+                      const SizedBox(height: 4),
+                      Text(
+                        'Show at checkout or enter online',
+                        style: AppTypography.caption1.copyWith(
+                          color: AppColors.dark300,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        'Copy code',
+                        style: AppTypography.body2.copyWith(
+                          color: AppColors.primary,
+                          fontWeight: FontWeight.w600,
+                          decoration: TextDecoration.underline,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ],
@@ -463,58 +521,101 @@ class ExploreDetailTemplateScreen extends ConsumerWidget {
               ],
             ),
             const SizedBox(height: 14),
-            FigmaSurfaceCard(
-              onTap: () => ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text(data.sourceTitle)),
-              ),
-              child: Row(
-                children: [
-                  const Icon(
-                    Icons.open_in_new_rounded,
-                    color: AppColors.primary,
-                    size: 20,
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          data.sourceTitle,
-                          style: AppTypography.body2.copyWith(
-                            fontWeight: FontWeight.w600,
-                            color: AppColors.mainFont,
-                          ),
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          data.sourceSubtitle,
-                          style: AppTypography.caption1.copyWith(
-                            color: AppColors.dark300,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
             if (data.isSponsored) ...[
+              FigmaNoticeBanner(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      data.sourceSubtitle,
+                      style: AppTypography.caption1.copyWith(
+                        color: AppColors.dark300,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    GestureDetector(
+                      onTap: () => context.push('/how-partners'),
+                      child: Text(
+                        'How we choose partners',
+                        style: AppTypography.caption1.copyWith(
+                          color: AppColors.primary,
+                          fontWeight: FontWeight.w600,
+                          decoration: TextDecoration.underline,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
               const SizedBox(height: 12),
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   TextButton(
-                    onPressed: () => context.push('/how-partners'),
-                    child: const Text('How we choose partners'),
+                    onPressed: () {
+                      final added =
+                          ref.read(exploreSavedProvider.notifier).toggle(data.id);
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text(
+                            added ? 'Saved · View saved' : 'Removed from saved',
+                          ),
+                        ),
+                      );
+                    },
+                    child: Text(
+                      isSaved ? 'Saved offer' : 'Save offer',
+                      style: const TextStyle(
+                        decoration: TextDecoration.underline,
+                      ),
+                    ),
                   ),
                   TextButton(
                     onPressed: () => context.push('/report-outdated'),
-                    child: const Text('Report this offer'),
+                    child: const Text(
+                      'Report this offer',
+                      style: TextStyle(decoration: TextDecoration.underline),
+                    ),
                   ),
                 ],
               ),
-            ],
+            ] else
+              FigmaSurfaceCard(
+                onTap: () => ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(content: Text(data.sourceTitle)),
+                ),
+                child: Row(
+                  children: [
+                    const Icon(
+                      Icons.open_in_new_rounded,
+                      color: AppColors.primary,
+                      size: 20,
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            data.sourceTitle,
+                            style: AppTypography.body2.copyWith(
+                              fontWeight: FontWeight.w600,
+                              color: AppColors.mainFont,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            data.sourceSubtitle,
+                            style: AppTypography.caption1.copyWith(
+                              color: AppColors.dark300,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
           ],
         ),
       ),

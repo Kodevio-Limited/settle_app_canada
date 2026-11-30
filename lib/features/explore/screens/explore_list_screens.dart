@@ -28,7 +28,7 @@ class _ExploreSavedScreenState extends ConsumerState<ExploreSavedScreen> {
         .whereType<ExploreDetailPageData>()
         .where((item) {
       if (_tab == 'All') return true;
-      if (_tab == 'Places') return item.eyebrow.startsWith('PLACE');
+      if (_tab == 'Places') return item.eyebrow.startsWith('PLACE') || item.eyebrow.startsWith('LIBRARY PASS');
       if (_tab == 'Events') return item.eyebrow.startsWith('EVENT');
       if (_tab == 'Offers') return item.isSponsored;
       return true;
@@ -41,10 +41,15 @@ class _ExploreSavedScreenState extends ConsumerState<ExploreSavedScreen> {
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
           children: [
             Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 FigmaCircleBackButton(
                   onPressed: () =>
                       context.canPop() ? context.pop() : context.go('/explore'),
+                ),
+                FigmaCircleActionButton(
+                  icon: const Icon(Icons.bookmark_border_rounded),
+                  onPressed: () {},
                 ),
               ],
             ),
@@ -123,22 +128,39 @@ class _ExploreSavedScreenState extends ConsumerState<ExploreSavedScreen> {
                   padding: const EdgeInsets.only(bottom: 10),
                   child: FigmaSurfaceCard(
                     onTap: () => context.push('/explore/${item.id}'),
-                    child: Row(
-                      children: [
-                        Container(
-                          width: 48,
-                          height: 48,
-                          decoration: BoxDecoration(
-                            color: item.bannerStart,
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          child: Icon(item.bannerIcon, color: Colors.white, size: 22),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Column(
+                    child: item.isSponsored
+                        ? Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
+                              Row(
+                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Text(
+                                    '[Partner store]',
+                                    style: AppTypography.caption1.copyWith(
+                                      color: AppColors.dark300,
+                                    ),
+                                  ),
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 8,
+                                      vertical: 2,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: AppColors.dark50,
+                                      borderRadius: BorderRadius.circular(6),
+                                    ),
+                                    child: Text(
+                                      'Sponsored',
+                                      style: AppTypography.caption1.copyWith(
+                                        color: AppColors.dark300,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 6),
                               Text(
                                 item.title,
                                 style: AppTypography.body1.copyWith(
@@ -148,19 +170,98 @@ class _ExploreSavedScreenState extends ConsumerState<ExploreSavedScreen> {
                               ),
                               const SizedBox(height: 2),
                               Text(
-                                item.eyebrow,
+                                "Saved offer · Ends [date] · we'll remind you 3 days before",
                                 style: AppTypography.caption1.copyWith(
                                   color: AppColors.dark300,
                                 ),
                               ),
                             ],
+                          )
+                        : Row(
+                            children: [
+                              Container(
+                                width: 52,
+                                height: 52,
+                                decoration: BoxDecoration(
+                                  color: item.bannerStart,
+                                  borderRadius: BorderRadius.circular(14),
+                                ),
+                                child: Icon(
+                                  item.bannerIcon,
+                                  color: Colors.white,
+                                  size: 24,
+                                ),
+                              ),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      item.title,
+                                      style: AppTypography.body1.copyWith(
+                                        fontWeight: FontWeight.w600,
+                                        color: AppColors.mainFont,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 2),
+                                    Text(
+                                      item.eyebrow.startsWith('LIBRARY')
+                                          ? 'Library pass'
+                                          : 'Place · ${item.grid.length > 1 ? item.grid[1].value : ''}',
+                                      style: AppTypography.caption1.copyWith(
+                                        color: AppColors.dark300,
+                                      ),
+                                    ),
+                                    if (item.tags.isNotEmpty) ...[
+                                      const SizedBox(height: 6),
+                                      Wrap(
+                                        spacing: 6,
+                                        children: item.tags
+                                            .take(2)
+                                            .map(
+                                              (t) => Container(
+                                                padding: const EdgeInsets.symmetric(
+                                                  horizontal: 8,
+                                                  vertical: 2,
+                                                ),
+                                                decoration: BoxDecoration(
+                                                  color: t == 'Free' || t == 'Library pass'
+                                                      ? const Color(0xFFE7F3ED)
+                                                      : AppColors.dark50,
+                                                  borderRadius: BorderRadius.circular(999),
+                                                ),
+                                                child: Text(
+                                                  t,
+                                                  style: AppTypography.caption1.copyWith(
+                                                    color: t == 'Free' || t == 'Library pass'
+                                                        ? AppColors.secondary
+                                                        : AppColors.mainFont,
+                                                    fontSize: 11,
+                                                    fontWeight: FontWeight.w600,
+                                                  ),
+                                                ),
+                                              ),
+                                            )
+                                            .toList(),
+                                      ),
+                                    ],
+                                  ],
+                                ),
+                              ),
+                              const Icon(
+                                Icons.chevron_right_rounded,
+                                color: AppColors.dark200,
+                              ),
+                            ],
                           ),
-                        ),
-                        const Icon(Icons.chevron_right_rounded, color: AppColors.dark200),
-                      ],
-                    ),
                   ),
                 ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                "Saved items stay on this device and in your account. They're never shared with partners.",
+                style: AppTypography.caption1.copyWith(color: AppColors.dark300),
               ),
           ],
         ),

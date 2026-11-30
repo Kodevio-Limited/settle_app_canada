@@ -30,9 +30,15 @@ final exploreFilterProvider =
   (ref) => ExploreFilterNotifier(),
 );
 
-/// Saved Explore item IDs (20.9).
+/// Saved Explore item IDs (20.9) seeded with default 3 places + 1 offer matching 20.1/20.9.
 class ExploreSavedNotifier extends StateNotifier<Set<String>> {
-  ExploreSavedNotifier() : super(const {});
+  ExploreSavedNotifier()
+      : super(const {
+          'celebration-square',
+          'rattray-marsh',
+          'rom-pass',
+          'partner-winter-coats',
+        });
 
   bool isSaved(String id) => state.contains(id);
 
