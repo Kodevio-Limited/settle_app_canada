@@ -31,11 +31,21 @@ class LegalHelpResource {
   });
 }
 
+class PartnerBranch {
+  final String number;
+  final String name;
+  final String detail;
+  const PartnerBranch(this.number, this.name, this.detail);
+}
+
 class PartnerDetailData {
   final String name;
   final String category;
   final String summary;
   final List<String> whatTheyOffer;
+  final List<PartnerBranch> branches;
+  final String? freeAlternativeTitle;
+  final String? freeAlternativeSub;
   final String disclosure;
   final String? websiteUrl;
 
@@ -44,6 +54,12 @@ class PartnerDetailData {
     required this.category,
     required this.summary,
     required this.whatTheyOffer,
+    this.branches = const [
+      PartnerBranch('1', 'Square One office', '2.4 km · Open now'),
+      PartnerBranch('2', 'Hurontario office', '1.7 km · Open now'),
+    ],
+    this.freeAlternativeTitle,
+    this.freeAlternativeSub,
     required this.disclosure,
     this.websiteUrl,
   });
@@ -53,14 +69,20 @@ const PartnerDetailData defaultSponsoredPartner = PartnerDetailData(
   name: 'Newcomer Welcome Partner',
   category: 'Sponsored · Newcomer services',
   summary:
-      'Licensed or vetted service provider offering newcomer-specific plans and support.',
+      'Licensed or vetted service provider offering newcomer-specific plans and support. Partners never see your answers.',
   whatTheyOffer: [
     'Dedicated newcomer onboarding with no Canadian credit history required',
     'Transparent pricing with no hidden cancellation fees',
     'Multilingual customer support',
   ],
+  branches: [
+    PartnerBranch('1', '[Partner] · Square One', '2.4 km · Open now'),
+    PartnerBranch('2', '[Partner] · Hurontario', '1.7 km · Open now'),
+  ],
+  freeAlternativeTitle: 'Compare official & free options',
+  freeAlternativeSub: 'Financial Consumer Agency of Canada · Legal clinics',
   disclosure:
-      'Settle may receive a referral fee if you sign up. Official and free community options are always listed first.',
+      'You leave Settle. Nothing you told Settle is shared. Settle never takes referral fees from lawyers or consultants.',
   websiteUrl: 'https://www.canada.ca/en/financial-consumer-agency.html',
 );
 
@@ -74,8 +96,14 @@ const PartnerDetailData lawFirmPartner = PartnerDetailData(
     'Arabic, French, English spoken',
     'Verified Law Society of Ontario registration',
   ],
+  branches: [
+    PartnerBranch('1', '[Immigration law firm] · City Centre', '2.1 km · By appointment'),
+    PartnerBranch('2', '[Immigration law firm] · Hurontario', '1.7 km · Open now'),
+  ],
+  freeAlternativeTitle: 'Verify or get free help first',
+  freeAlternativeSub: 'Law Society Referral Service (free 30 min) · Legal Aid Ontario',
   disclosure:
-      'Settle never takes referral fees from lawyers or immigration consultants. Always verify Law Society standing.',
+      'You leave Settle. Nothing you told Settle is shared. Settle never takes referral fees from lawyers or consultants.',
   websiteUrl: 'https://lso.ca/public-resources/finding-a-lawyer-or-paralegal',
 );
 
@@ -87,10 +115,16 @@ const PartnerDetailData ciccPartner = PartnerDetailData(
   whatTheyOffer: [
     'Regulated Canadian Immigration Consultant (RCIC)',
     'Work permit, study permit & PR guidance',
-    'Verify licence number at college-ic.ca before paying',
+    'Verify licence number R000000 at college-ic.ca before paying',
   ],
+  branches: [
+    PartnerBranch('1', '[Licensed consultant] · Mississauga', '2.3 km · Open now'),
+    PartnerBranch('2', '[Licensed consultant] · Brampton', '5.8 km · By appointment'),
+  ],
+  freeAlternativeTitle: 'Verify consultant or get free help',
+  freeAlternativeSub: 'CICC Public Register (college-ic.ca) · Community legal clinics',
   disclosure:
-      'Settle never takes referral fees from consultants. Always check the CICC public register first.',
+      'You leave Settle. Nothing you told Settle is shared. Settle never takes referral fees from consultants.',
   websiteUrl: 'https://college-ic.ca/protecting-the-public/find-an-immigration-consultant',
 );
 
