@@ -182,7 +182,30 @@ class TaskDoneScreen extends StatelessWidget {
                       children: [
                         SettleButton(
                           label: 'Back to my plan',
-                          onPressed: () => context.go('/home'),
+                          onPressed: () {
+                            final router = GoRouter.of(context);
+                            // Pop TaskDone + DonePicker + TaskDetail back to opener (StageDetail/Journey or Home)
+                            while (context.canPop()) {
+                              final loc = router.routerDelegate
+                                  .currentConfiguration.uri
+                                  .toString();
+                              if (loc == '/task-done' ||
+                                  loc == '/done-picker' ||
+                                  loc.startsWith('/task')) {
+                                context.pop();
+                              } else {
+                                break;
+                              }
+                            }
+                            final after = router.routerDelegate
+                                .currentConfiguration.uri
+                                .toString();
+                            if (after == '/task-done' ||
+                                after == '/done-picker' ||
+                                after.startsWith('/task')) {
+                              context.go('/home');
+                            }
+                          },
                         ),
                         const SizedBox(height: 6),
                         Center(
