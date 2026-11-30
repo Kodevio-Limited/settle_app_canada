@@ -30,7 +30,36 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
   @override
   void initState() {
     super.initState();
-    task = widget.initialTask ?? getTaskById(widget.taskId) ?? allTasksData.first;
+    final matched = widget.initialTask ?? getTaskById(widget.taskId);
+    if (matched != null) {
+      task = matched;
+    } else {
+      final decodedTitle = Uri.decodeComponent(widget.taskId);
+      task = TaskModel(
+        id: widget.taskId,
+        tag: 'SETTLEMENT TASK',
+        title: decodedTitle,
+        stats: const [
+          TaskStat(label: 'COST', value: 'Free / varies'),
+          TaskStat(label: 'WHEN', value: 'As needed'),
+        ],
+        steps: const [
+          'Check eligibility and required documents.',
+          'Complete the official online or in-person form.',
+          'Save your confirmation and mark this step done.',
+        ],
+        bringTitle: 'What to prepare',
+        checklist: const [
+          'Government photo ID / passport',
+          'Proof of status in Canada',
+          'Proof of address',
+        ],
+        nearbyTitle: 'Nearby support',
+        sourceName: 'Official settlement guidance',
+        sourceSub: 'Canada.ca / Ontario.ca',
+        disclaimer: 'Information for newcomers in Canada.',
+      );
+    }
     isDone = task.isCompleted;
     checkedItems = (task.id == 'TaskSIN' || task.id == 'TaskLicence') ? {0} : {};
   }
@@ -725,7 +754,7 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
               if (!isDone) ...[
                 SettleButton(
                   label: 'Mark as done',
-                  onPressed: () => context.push('/done-picker'),
+                  onPressed: () => context.push('/done-picker', extra: task.title),
                 ),
                 const SizedBox(height: 10),
                 Row(

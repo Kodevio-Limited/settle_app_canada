@@ -21,3 +21,29 @@ final stageDoneProvider =
     StateNotifierProvider<StageDoneNotifier, Set<String>>(
   (ref) => StageDoneNotifier(),
 );
+
+/// Tracks completed task titles (lowercased) across Home, Stages, and Tasks.
+class TaskDoneNotifier extends StateNotifier<Set<String>> {
+  TaskDoneNotifier() : super(const {});
+
+  void markDone(String title) {
+    final key = title.trim().toLowerCase();
+    if (key.isEmpty) return;
+    state = {...state, key};
+  }
+
+  void toggle(String title) {
+    final key = title.trim().toLowerCase();
+    if (key.isEmpty) return;
+    final next = Set<String>.from(state);
+    if (!next.add(key)) {
+      next.remove(key);
+    }
+    state = next;
+  }
+}
+
+final taskDoneProvider =
+    StateNotifierProvider<TaskDoneNotifier, Set<String>>(
+  (ref) => TaskDoneNotifier(),
+);

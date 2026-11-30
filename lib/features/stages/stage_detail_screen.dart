@@ -48,6 +48,7 @@ class StageDetailScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final stage = _findStage(stageId) ?? allStagesData[0];
     final isStageDone = ref.watch(stageDoneProvider).contains(stage.id);
+    final doneTasks = ref.watch(taskDoneProvider);
 
     Color tagColor = AppColors.red;
     if (stage.tag.contains('Done')) {
@@ -197,9 +198,13 @@ class StageDetailScreen extends ConsumerWidget {
                     final isLast = index == stage.tasks.length - 1;
                     return _buildTaskRow(
                       context,
+                      ref,
                       task: task,
                       defaultNumber: index + 1,
                       isLast: isLast,
+                      isDoneOverride: doneTasks.contains(
+                        task.title.trim().toLowerCase(),
+                      ),
                     );
                   }),
                 ),
@@ -218,18 +223,22 @@ class StageDetailScreen extends ConsumerWidget {
   }
 
   Widget _buildTaskRow(
-    BuildContext context, {
+    BuildContext context,
+    WidgetRef ref, {
     required StageTask task,
     required int defaultNumber,
     required bool isLast,
+    required bool isDoneOverride,
   }) {
+    final isDone = task.isDone || isDoneOverride;
     Widget badgeWidget;
-    if (task.isDone) {
-      badgeWidget = Container(
+    if (isDone) {
+      badgeWidget = AnimatedContainer(
+        duration: const Duration(milliseconds: 220),
         width: 28,
         height: 28,
         decoration: const BoxDecoration(
-          color: AppColors.dark300,
+          color: AppColors.secondary,
           shape: BoxShape.circle,
         ),
         child: Center(
@@ -272,8 +281,8 @@ class StageDetailScreen extends ConsumerWidget {
     }
 
     Color subtitleColor = AppColors.dark300;
-    if (task.isDone) {
-      subtitleColor = AppColors.dark300;
+    if (isDone) {
+      subtitleColor = AppColors.secondary;
     } else if (task.sub.contains('SIN first') || task.sub.contains('Needs')) {
       subtitleColor = AppColors.red;
     }
@@ -306,9 +315,7 @@ class StageDetailScreen extends ConsumerWidget {
         } else if (titleLower.contains('osap')) {
           context.push('/task-osap');
         } else {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(task.title)),
-          );
+          context.push('/tasks/${Uri.encodeComponent(task.title)}');
         }
       },
       child: Container(
@@ -323,7 +330,11 @@ class StageDetailScreen extends ConsumerWidget {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            badgeWidget,
+            GestureDetector(
+              onTap: () =>
+                  ref.read(taskDoneProvider.notifier).toggle(task.title),
+              child: badgeWidget,
+            ),
             const SizedBox(width: 12),
             Expanded(
               child: Column(

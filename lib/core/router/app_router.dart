@@ -277,7 +277,10 @@ GoRouter createRouter({String initialLocation = '/'}) {
       ),
       GoRoute(
         path: '/done-picker',
-        builder: (context, state) => const DonePickerScreen(),
+        builder: (context, state) {
+          final taskTitle = state.extra as String? ?? 'Apply for your SIN';
+          return DonePickerScreen(taskTitle: taskTitle);
+        },
       ),
       GoRoute(
         path: '/task-done',

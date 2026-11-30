@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
 import '../../core/widgets/figma_onboarding_widgets.dart';
+import '../journey/providers/journey_progress_provider.dart';
 import '../onboarding/onboarding_provider.dart';
 
 class HomeScreen extends ConsumerWidget {
@@ -12,6 +13,7 @@ class HomeScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final onboardingState = ref.watch(onboardingProvider);
+    final doneTasks = ref.watch(taskDoneProvider);
     final primaryName = onboardingState.members.isNotEmpty
         ? onboardingState.members.first.name
         : 'Layla';
@@ -327,6 +329,7 @@ class HomeScreen extends ConsumerWidget {
                       categoryColor: AppColors.red,
                       title: 'Apply for your SIN',
                       subtitle: 'Layla, Omar, Yasmin · This week · 3 nearby',
+                      isDone: doneTasks.contains('apply for your sin'),
                       hasDivider: true,
                       onTap: () => context.push('/task-sin'),
                     ),
@@ -336,8 +339,9 @@ class HomeScreen extends ConsumerWidget {
                       categoryColor: AppColors.red,
                       title: 'Apply for Ontario health cards',
                       subtitle: 'Everyone · ServiceOntario · 2 nearby',
+                      isDone: doneTasks.contains('apply for ontario health cards'),
                       hasDivider: true,
-                      onTap: () => context.push('/task-sin'),
+                      onTap: () => context.push('/tasks/${Uri.encodeComponent('Apply for Ontario health cards')}'),
                     ),
                     _buildActionItem(
                       icon: Icons.school_outlined,
@@ -345,6 +349,7 @@ class HomeScreen extends ConsumerWidget {
                       categoryColor: AppColors.primary,
                       title: 'Register Sami & Nour for school',
                       subtitle: 'Sami, Nour · Peel school boards',
+                      isDone: doneTasks.contains('register sami & nour for school'),
                       hasDivider: false,
                       onTap: () => context.push('/task-school'),
                     ),
@@ -465,6 +470,7 @@ class HomeScreen extends ConsumerWidget {
     required Color categoryColor,
     required String title,
     required String subtitle,
+    bool isDone = false,
     required bool hasDivider,
     required VoidCallback onTap,
   }) {
@@ -482,9 +488,10 @@ class HomeScreen extends ConsumerWidget {
         child: Row(
           children: [
             FigmaIconTile(
-              icon: icon,
-              iconColor: const Color(0xFF7D7E82),
-              backgroundColor: AppColors.dark50,
+              icon: isDone ? Icons.check_rounded : icon,
+              iconColor: isDone ? Colors.white : const Color(0xFF7D7E82),
+              backgroundColor:
+                  isDone ? AppColors.secondary : AppColors.dark50,
               size: 44,
             ),
             const SizedBox(width: 14),

@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
 import '../../core/widgets/figma_onboarding_widgets.dart';
 import '../../core/widgets/settle_button.dart';
+import '../journey/providers/journey_progress_provider.dart';
 
-class DonePickerScreen extends StatefulWidget {
+class DonePickerScreen extends ConsumerStatefulWidget {
   final String taskTitle;
 
   const DonePickerScreen({
@@ -14,10 +16,10 @@ class DonePickerScreen extends StatefulWidget {
   });
 
   @override
-  State<DonePickerScreen> createState() => _DonePickerScreenState();
+  ConsumerState<DonePickerScreen> createState() => _DonePickerScreenState();
 }
 
-class _DonePickerScreenState extends State<DonePickerScreen> {
+class _DonePickerScreenState extends ConsumerState<DonePickerScreen> {
   final Set<String> _selectedPeople = {'Layla'};
   String _selectedWhen = 'Today';
   final List<String> _whenOptions = [
@@ -155,7 +157,12 @@ class _DonePickerScreenState extends State<DonePickerScreen> {
 
                   SettleButton(
                     label: 'Save',
-                    onPressed: () => context.push('/task-done'),
+                    onPressed: () {
+                      ref
+                          .read(taskDoneProvider.notifier)
+                          .markDone(widget.taskTitle);
+                      context.push('/task-done');
+                    },
                   ),
                 ],
               ),
