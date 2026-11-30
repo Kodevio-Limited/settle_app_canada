@@ -224,6 +224,7 @@ class ExploreDetailTemplateScreen extends ConsumerWidget {
                     isSaved
                         ? Icons.bookmark_rounded
                         : Icons.bookmark_border_rounded,
+                    color: isSaved ? AppColors.secondary : AppColors.mainFont,
                   ),
                   onPressed: () => context.push('/explore-saved'),
                 ),
@@ -530,22 +531,83 @@ class ExploreDetailTemplateScreen extends ConsumerWidget {
                 if (data.showSecondarySave) ...[
                   const SizedBox(width: 10),
                   Expanded(
-                    child: FigmaSoftOutlineButton(
-                      label: isSaved ? 'Saved' : data.secondaryLabel,
-                      onPressed: () {
-                        final added =
-                            ref.read(exploreSavedProvider.notifier).toggle(data.id);
-                        ScaffoldMessenger.of(context)
-                          ..clearSnackBars()
-                          ..showSnackBar(
-                            SnackBar(
-                              duration: const Duration(seconds: 2),
-                              content: Text(
-                                added ? 'Saved to your list' : 'Removed from saved',
+                    child: SizedBox(
+                      height: 52,
+                      child: OutlinedButton.icon(
+                        onPressed: () {
+                          final added = ref
+                              .read(exploreSavedProvider.notifier)
+                              .toggle(data.id);
+                          ScaffoldMessenger.of(context)
+                            ..clearSnackBars()
+                            ..showSnackBar(
+                              SnackBar(
+                                duration: const Duration(seconds: 2),
+                                content: Row(
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Text(
+                                      added
+                                          ? 'Saved to your list'
+                                          : 'Removed from saved',
+                                    ),
+                                    if (added)
+                                      GestureDetector(
+                                        onTap: () {
+                                          ScaffoldMessenger.of(context)
+                                              .hideCurrentSnackBar();
+                                          context.push('/explore-saved');
+                                        },
+                                        child: const Text(
+                                          'View list',
+                                          style: TextStyle(
+                                            color: Color(0xFFA7F3D0),
+                                            fontWeight: FontWeight.w600,
+                                            decoration:
+                                                TextDecoration.underline,
+                                          ),
+                                        ),
+                                      ),
+                                  ],
+                                ),
                               ),
-                            ),
-                          );
-                      },
+                            );
+                        },
+                        style: OutlinedButton.styleFrom(
+                          backgroundColor: isSaved
+                              ? AppColors.secondary.withValues(alpha: 0.14)
+                              : Colors.white,
+                          foregroundColor: isSaved
+                              ? AppColors.secondary
+                              : AppColors.mainFont,
+                          side: BorderSide(
+                            color: isSaved
+                                ? AppColors.secondary
+                                : AppColors.divider,
+                            width: isSaved ? 1.5 : 1,
+                          ),
+                          shape: const StadiumBorder(),
+                        ),
+                        icon: Icon(
+                          isSaved
+                              ? Icons.check_circle_rounded
+                              : Icons.bookmark_border_rounded,
+                          size: 18,
+                          color: isSaved
+                              ? AppColors.secondary
+                              : AppColors.mainFont,
+                        ),
+                        label: Text(
+                          isSaved ? 'Saved' : data.secondaryLabel,
+                          style: AppTypography.body1.copyWith(
+                            fontWeight: FontWeight.w600,
+                            color: isSaved
+                                ? AppColors.secondary
+                                : AppColors.mainFont,
+                          ),
+                        ),
+                      ),
                     ),
                   ),
                 ],
@@ -582,7 +644,7 @@ class ExploreDetailTemplateScreen extends ConsumerWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  TextButton(
+                  TextButton.icon(
                     onPressed: () {
                       final added =
                           ref.read(exploreSavedProvider.notifier).toggle(data.id);
@@ -591,15 +653,47 @@ class ExploreDetailTemplateScreen extends ConsumerWidget {
                         ..showSnackBar(
                           SnackBar(
                             duration: const Duration(seconds: 2),
-                            content: Text(
-                              added ? 'Saved to your list' : 'Removed from saved',
+                            content: Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text(
+                                  added
+                                      ? 'Saved to your list'
+                                      : 'Removed from saved',
+                                ),
+                                if (added)
+                                  GestureDetector(
+                                    onTap: () {
+                                      ScaffoldMessenger.of(context)
+                                          .hideCurrentSnackBar();
+                                      context.push('/explore-saved');
+                                    },
+                                    child: const Text(
+                                      'View list',
+                                      style: TextStyle(
+                                        color: Color(0xFFA7F3D0),
+                                        fontWeight: FontWeight.w600,
+                                        decoration: TextDecoration.underline,
+                                      ),
+                                    ),
+                                  ),
+                              ],
                             ),
                           ),
                         );
                     },
-                    child: Text(
+                    icon: Icon(
+                      isSaved
+                          ? Icons.check_circle_rounded
+                          : Icons.bookmark_border_rounded,
+                      size: 16,
+                      color: isSaved ? AppColors.secondary : AppColors.primary,
+                    ),
+                    label: Text(
                       isSaved ? 'Saved offer' : 'Save offer',
-                      style: const TextStyle(
+                      style: TextStyle(
+                        color: isSaved ? AppColors.secondary : AppColors.primary,
+                        fontWeight: isSaved ? FontWeight.w700 : FontWeight.w500,
                         decoration: TextDecoration.underline,
                       ),
                     ),
