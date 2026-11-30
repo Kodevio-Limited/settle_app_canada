@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:latlong2/latlong.dart' hide Path;
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
 import '../../core/utils/map_launcher.dart';
@@ -105,116 +106,28 @@ class _NearbyScreenState extends State<NearbyScreen> {
               ),
               const SizedBox(height: 14),
 
-              // Map Preview Card
-              ClipRRect(
-                borderRadius: BorderRadius.circular(16),
-                child: SizedBox(
-                  height: 210,
-                  child: Stack(
-                    fit: StackFit.expand,
-                    children: [
-                      InteractiveViewer(
-                        minScale: 1.0,
-                        maxScale: 3.0,
-                        child: Image.asset(
-                          'assets/images/map_preview.png',
-                          fit: BoxFit.cover,
-                          errorBuilder: (_, __, ___) => Container(
-                            color: const Color(0xFFE9E9EC),
-                          ),
-                        ),
-                      ),
-                      Positioned(
-                        right: 10,
-                        bottom: 10,
-                        child: Material(
-                          color: AppColors.primary,
-                          borderRadius: BorderRadius.circular(999),
-                          child: InkWell(
-                            onTap: () => openInMaps(context, 'Service Canada Mississauga'),
-                            borderRadius: BorderRadius.circular(999),
-                            child: const Padding(
-                              padding: EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                              child: Text(
-                                'Open in Maps',
-                                style: TextStyle(
-                                  fontFamily: AppTypography.fontBody,
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w600,
-                                  color: Colors.white,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                      Positioned(
-                        left: 144,
-                        top: 102,
-                        child: Container(
-                          width: 28,
-                          height: 28,
-                          decoration: BoxDecoration(
-                            color: const Color(0xFF2F6FB5)
-                                .withValues(alpha: 0.2),
-                            shape: BoxShape.circle,
-                          ),
-                          child: Center(
-                            child: Container(
-                              width: 13,
-                              height: 13,
-                              decoration: BoxDecoration(
-                                color: const Color(0xFF2F6FB5),
-                                shape: BoxShape.circle,
-                                border: Border.all(
-                                  color: Colors.white,
-                                  width: 2.5,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                      Positioned(
-                        left: 214,
-                        top: 48,
-                        child: _buildMapPin('1'),
-                      ),
-                      Positioned(
-                        left: 66,
-                        top: 98,
-                        child: _buildMapPin('2'),
-                      ),
-                      Positioned(
-                        left: 250,
-                        top: 140,
-                        child: _buildMapPin('3'),
-                      ),
-                      Positioned(
-                        right: 10,
-                        bottom: 8,
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 8,
-                            vertical: 3,
-                          ),
-                          decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.85),
-                            borderRadius: BorderRadius.circular(6),
-                          ),
-                          child: const Text(
-                            'Apple Maps',
-                            style: TextStyle(
-                              fontFamily: AppTypography.fontBody,
-                              fontSize: 10,
-                              color: AppColors.dark300,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
+              // Interactive Map Card
+              const InteractiveMapPreview(
+                height: 220,
+                query: 'Service Canada Mississauga',
+                center: LatLng(43.5890, -79.6441),
+                mapPins: [
+                  MapPinData(
+                    label: '1',
+                    title: 'Service Canada Centre · Mississauga City Centre',
+                    position: LatLng(43.5918, -79.6422),
                   ),
-                ),
+                  MapPinData(
+                    label: '2',
+                    title: 'ServiceOntario · Square One',
+                    position: LatLng(43.5931, -79.6468),
+                  ),
+                  MapPinData(
+                    label: '3',
+                    title: 'Settlement Agency · Burnhamthorpe Rd W',
+                    position: LatLng(43.5855, -79.6410),
+                  ),
+                ],
               ),
               const SizedBox(height: 14),
 
@@ -279,37 +192,6 @@ class _NearbyScreenState extends State<NearbyScreen> {
           ),
         ),
       ),
-    );
-  }
-
-  Widget _buildMapPin(String num) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Container(
-          width: 26,
-          height: 26,
-          decoration: const BoxDecoration(
-            color: AppColors.primary,
-            shape: BoxShape.circle,
-          ),
-          child: Center(
-            child: Text(
-              num,
-              style: const TextStyle(
-                fontFamily: AppTypography.fontBody,
-                fontSize: 12.5,
-                fontWeight: FontWeight.w600,
-                color: Colors.white,
-              ),
-            ),
-          ),
-        ),
-        CustomPaint(
-          size: const Size(8, 6),
-          painter: _TrianglePainter(color: AppColors.primary),
-        ),
-      ],
     );
   }
 
@@ -503,23 +385,4 @@ class _NearbyScreenState extends State<NearbyScreen> {
       ),
     );
   }
-}
-
-class _TrianglePainter extends CustomPainter {
-  final Color color;
-  _TrianglePainter({required this.color});
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()..color = color;
-    final path = Path()
-      ..moveTo(0, 0)
-      ..lineTo(size.width, 0)
-      ..lineTo(size.width / 2, size.height)
-      ..close();
-    canvas.drawPath(path, paint);
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }

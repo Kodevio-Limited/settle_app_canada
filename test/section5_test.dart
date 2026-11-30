@@ -28,7 +28,7 @@ void main() {
       expect(find.text('DriveTest'), findsOneWidget);
       expect(find.text('Settlement'), findsOneWidget);
 
-      expect(find.text('Apple Maps'), findsOneWidget);
+      expect(find.text('Open in Maps'), findsOneWidget);
       expect(find.text('Service Canada Centre · Mississauga'), findsOneWidget);
       expect(find.text('Service Canada Centre · Brampton'), findsOneWidget);
       expect(find.text('Directions'), findsWidgets);

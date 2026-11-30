@@ -366,6 +366,13 @@ class ExploreDetailTemplateScreen extends ConsumerWidget {
                 ],
               ),
             ),
+            if (data.eyebrow.startsWith('PLACE')) ...[
+              const SizedBox(height: 12),
+              InteractiveMapPreview(
+                height: 170,
+                query: data.title,
+              ),
+            ],
             if (data.secondSectionTitle != null && data.secondBullets.isNotEmpty) ...[
               const SizedBox(height: 12),
               FigmaSurfaceCard(
