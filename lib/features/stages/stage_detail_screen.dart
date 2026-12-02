@@ -200,7 +200,7 @@ class StageDetailScreen extends ConsumerWidget {
               const SizedBox(height: 14),
 
               // Stage Specific Bottom Sections
-              ..._buildStageBottomWidgets(context, stage.id),
+              ..._buildStageBottomWidgets(context, ref, stage.id),
 
               const SizedBox(height: 12),
             ],
@@ -281,33 +281,37 @@ class StageDetailScreen extends ConsumerWidget {
       onTap: () {
         ref.read(lastOpenedStageIdProvider.notifier).state = stageId;
         ref.read(lastOpenedTaskTitleProvider.notifier).state = task.title;
-        final titleLower = task.title.toLowerCase();
-        if (titleLower.contains('pr card')) {
-          context.push('/task-status');
-        } else if (titleLower.contains('sin') || titleLower.contains('social insurance')) {
-          context.push('/task-sin');
-        } else if (titleLower.contains('lease') || titleLower.contains('tenant') || titleLower.contains('rights')) {
-          context.push('/task-housing');
-        } else if (titleLower.contains('school') || titleLower.contains('register sami')) {
-          context.push('/task-school');
-        } else if (titleLower.contains('licence') || titleLower.contains('exchange')) {
-          context.push('/task-licence');
-        } else if (titleLower.contains('insurance')) {
-          context.push('/task-insurance');
-        } else if (titleLower.contains('doctor') || titleLower.contains('practitioner')) {
-          context.push('/task-doctor');
-        } else if (titleLower.contains('child benefit') || titleLower.contains('ccb')) {
-          context.push('/task-ccb');
-        } else if (titleLower.contains('employment') || titleLower.contains('work')) {
-          context.push('/task-work');
-        } else if (titleLower.contains('library')) {
-          context.push('/task-library');
-        } else if (titleLower.contains('apply to university') || titleLower.contains('college')) {
-          context.push('/task-uni-apply');
-        } else if (titleLower.contains('osap')) {
-          context.push('/task-osap');
-        } else {
-          context.push('/tasks/${Uri.encodeComponent(task.title)}');
+        switch (task.id) {
+          case 'TaskStatus':
+            context.push('/task-status');
+          case 'TaskSIN':
+            context.push('/task-sin');
+          case 'TaskHousing':
+            context.push('/task-housing');
+          case 'TaskSchool':
+            context.push('/task-school');
+          case 'TaskLicence':
+            context.push('/task-licence');
+          case 'TaskInsurance':
+            context.push('/task-insurance');
+          case 'StageInsurance':
+            context.pushSafe('/stages/6');
+          case 'TaskDoctor':
+            context.push('/task-doctor');
+          case 'TaskCCB':
+            context.push('/task-ccb');
+          case 'TaskWork':
+            context.push('/task-work');
+          case 'OccupationPathway':
+            context.push('/occupation-pathway');
+          case 'TaskLibrary':
+            context.push('/task-library');
+          case 'TaskUniApply':
+            context.push('/task-uni-apply');
+          case 'TaskOSAP':
+            context.push('/task-osap');
+          default:
+            context.push('/tasks/${Uri.encodeComponent(task.title)}');
         }
       },
       child: Container(
@@ -385,7 +389,21 @@ class StageDetailScreen extends ConsumerWidget {
     );
   }
 
-  List<Widget> _buildStageBottomWidgets(BuildContext context, String id) {
+  void _openStageTask(
+    BuildContext context,
+    WidgetRef ref,
+    String stageId,
+    String route,
+  ) {
+    ref.read(lastOpenedStageIdProvider.notifier).state = stageId;
+    context.push(route);
+  }
+
+  List<Widget> _buildStageBottomWidgets(
+    BuildContext context,
+    WidgetRef ref,
+    String id,
+  ) {
     switch (id) {
       case '1':
         return [
@@ -397,7 +415,7 @@ class StageDetailScreen extends ConsumerWidget {
           _buildActionCard(
             title: 'Free settlement services near you',
             subtitle: '2 within 5 km · eligibility depends on status',
-            onTap: () => context.push('/nearby'),
+            onTap: () => context.pushSafe('/help'),
           ),
           const SizedBox(height: 8),
           InkWell(
@@ -446,13 +464,13 @@ class StageDetailScreen extends ConsumerWidget {
         return [
           _buildInfoBanner(
             "Settle doesn't list rentals. We'll help you check a place is real and your lease is fair.",
-            onTap: () => context.push('/task-housing'),
+            onTap: () => _openStageTask(context, ref, id, '/task-housing'),
           ),
           const SizedBox(height: 10),
           _buildActionCard(
             title: 'Free tenant legal help near you',
             subtitle: 'Community legal clinics · 2 nearby',
-            onTap: () => context.push('/nearby'),
+            onTap: () => _openStageTask(context, ref, id, '/task-housing'),
           ),
         ];
 
@@ -461,7 +479,7 @@ class StageDetailScreen extends ConsumerWidget {
           _buildActionCard(
             title: 'School registration offices near you',
             subtitle: 'Public and Catholic boards · 2 nearby',
-            onTap: () => context.push('/nearby'),
+            onTap: () => _openStageTask(context, ref, id, '/task-school'),
           ),
           const SizedBox(height: 10),
           FigmaSurfaceCard(
@@ -511,7 +529,7 @@ class StageDetailScreen extends ConsumerWidget {
           _buildActionCard(
             title: 'Campuses & admissions offices',
             subtitle: '3 within 15 km · visit days & advising',
-            onTap: () => context.push('/nearby'),
+            onTap: () => _openStageTask(context, ref, id, '/task-uni-apply'),
           ),
           const SizedBox(height: 8),
           const Text(
@@ -796,7 +814,7 @@ class StageDetailScreen extends ConsumerWidget {
           _buildActionCard(
             title: 'Free tax clinics near you',
             subtitle: 'Volunteer help with benefits & taxes',
-            onTap: () => context.push('/nearby'),
+            onTap: () => _openStageTask(context, ref, id, '/task-ccb'),
           ),
         ];
 
@@ -848,7 +866,7 @@ class StageDetailScreen extends ConsumerWidget {
           _buildActionCard(
             title: 'Employment Ontario centres',
             subtitle: '2 within 5 km · newcomer programs',
-            onTap: () => context.push('/nearby'),
+            onTap: () => _openStageTask(context, ref, id, '/task-work'),
           ),
           const SizedBox(height: 10),
           InkWell(
@@ -962,7 +980,7 @@ class StageDetailScreen extends ConsumerWidget {
           _buildActionCard(
             title: 'Libraries & community centres',
             subtitle: '4 within 5 km',
-            onTap: () => context.push('/nearby'),
+            onTap: () => _openStageTask(context, ref, id, '/task-library'),
           ),
         ];
 

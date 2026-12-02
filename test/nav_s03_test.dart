@@ -191,4 +191,89 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.textContaining('Know your rights'), findsWidgets);
   });
+
+  testWidgets('Stage action cards & tasks navigate to exact S04/S07 targets (no /nearby or keyword collisions)',
+      (tester) async {
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 2.0;
+    addTearDown(() => tester.view.resetPhysicalSize());
+
+    // 3.11 Stage 9 -> Employment Ontario centres -> 4.9 TaskWork
+    await tester.pumpWidget(createTestApp('/stages/9'));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('Employment Ontario centres'), 300);
+    await tester.tap(find.text('Employment Ontario centres'));
+    await tester.pumpAndSettle();
+    expect(find.text('Connect with free employment services'), findsWidgets);
+
+    // 3.11 Stage 9 -> P.Eng. task -> 4.14 OccupationPathway (not Driver's licence)
+    await tester.pumpWidget(createTestApp('/stages/9'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Get licensed as an engineer (P.Eng.)'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Professional Engineers Ontario'), findsWidgets);
+
+    // 3.11 Stage 9 -> Know your rights at work -> its own task (not Tenant rights)
+    await tester.pumpWidget(createTestApp('/stages/9'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Know your rights at work'));
+    await tester.pumpAndSettle();
+    expect(find.text('Know your rights at work'), findsWidgets);
+    expect(find.textContaining('signing a lease'), findsNothing);
+
+    // 3.12 Stage 10 -> Libraries & community centres -> 4.10 TaskLibrary
+    await tester.pumpWidget(createTestApp('/stages/10'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Libraries & community centres'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Get free library cards'), findsWidgets);
+
+    // 3.10 Stage 8 -> Free tax clinics near you -> 4.8 TaskCCB
+    await tester.pumpWidget(createTestApp('/stages/8'));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('Free tax clinics near you'), 300);
+    await tester.tap(find.text('Free tax clinics near you'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Canada Child Benefit'), findsWidgets);
+
+    // 3.6 Stage 4 -> School registration offices near you -> 4.4 TaskSchool
+    await tester.pumpWidget(createTestApp('/stages/4'));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('School registration offices near you'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(find.text('School registration offices near you'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Register'), findsWidgets);
+
+    // 3.6b Stage 4b -> Campuses & admissions offices -> 4.11 TaskUniApply
+    await tester.pumpWidget(createTestApp('/stages/4b'));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('Campuses & admissions offices'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(find.text('Campuses & admissions offices'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Apply to university or college'), findsWidgets);
+
+    // 3.5 Stage 3 -> Free tenant legal help near you -> 4.3 TaskHousing
+    await tester.pumpWidget(createTestApp('/stages/3'));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('Free tenant legal help near you'), 300);
+    await tester.tap(find.text('Free tenant legal help near you'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Know your rights'), findsWidgets);
+
+    // 3.3 Stage 1 -> Free settlement services near you -> 7.1 Help
+    await tester.pumpWidget(createTestApp('/stages/1'));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('Free settlement services near you'), 300);
+    await tester.tap(find.text('Free settlement services near you'));
+    await tester.pumpAndSettle();
+    expect(find.text('Trusted help'), findsWidgets);
+  });
 }
