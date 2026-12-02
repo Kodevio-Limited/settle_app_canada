@@ -41,15 +41,10 @@ class _ExploreSavedScreenState extends ConsumerState<ExploreSavedScreen> {
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
           children: [
             Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 FigmaCircleBackButton(
                   onPressed: () =>
                       context.canPop() ? context.pop() : context.go('/explore'),
-                ),
-                FigmaCircleActionButton(
-                  icon: const Icon(Icons.bookmark_border_rounded),
-                  onPressed: () {},
                 ),
               ],
             ),

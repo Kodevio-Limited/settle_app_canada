@@ -35,6 +35,7 @@ void main() {
 
   testWidgets('ExploreSavedScreen (20.9) displays 3 places + 1 offer and filters', (tester) async {
     await tester.pumpWidget(_wrap(const ExploreSavedScreen()));
+    expect(find.byIcon(Icons.bookmark_border_rounded), findsNothing);
     expect(find.text('Mississauga Celebration Square'), findsOneWidget);
     expect(find.text('[Offer] on winter coats and boots'), findsOneWidget);
     await tester.tap(find.text('Offers'));
