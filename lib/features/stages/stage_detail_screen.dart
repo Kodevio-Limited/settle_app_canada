@@ -178,6 +178,10 @@ class StageDetailScreen extends ConsumerWidget {
                   children: List.generate(stage.tasks.length, (index) {
                     final task = stage.tasks[index];
                     final isLast = index == stage.tasks.length - 1;
+                    final taskKey = task.title.trim().toLowerCase();
+                    final memberDone =
+                        ref.watch(taskMemberDoneProvider)[taskKey] ??
+                            const <String>{};
                     return _buildTaskRow(
                       context,
                       ref,
@@ -185,10 +189,9 @@ class StageDetailScreen extends ConsumerWidget {
                       task: task,
                       defaultNumber: index + 1,
                       isLast: isLast,
+                      doneMembers: memberDone,
                       isDoneOverride: isStageDone ||
-                          doneTasks.contains(
-                            task.title.trim().toLowerCase(),
-                          ),
+                          doneTasks.contains(taskKey),
                     );
                   }),
                 ),
@@ -213,6 +216,7 @@ class StageDetailScreen extends ConsumerWidget {
     required StageTask task,
     required int defaultNumber,
     required bool isLast,
+    required Set<String> doneMembers,
     required bool isDoneOverride,
   }) {
     final isDone = task.isDone || isDoneOverride;
@@ -336,7 +340,9 @@ class StageDetailScreen extends ConsumerWidget {
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    task.sub,
+                    doneMembers.isNotEmpty
+                        ? '${task.sub} · ${doneMembers.join(', ')} done'
+                        : task.sub,
                     style: TextStyle(
                       fontFamily: AppTypography.fontBody,
                       fontSize: 13,
@@ -346,6 +352,29 @@ class StageDetailScreen extends ConsumerWidget {
                       color: subtitleColor,
                     ),
                   ),
+                  if (doneMembers.isNotEmpty || isDone) ...[
+                    const SizedBox(height: 6),
+                    Row(
+                      children: [
+                        for (int m = 0; m < 3; m++) ...[
+                          Expanded(
+                            child: AnimatedContainer(
+                              duration: const Duration(milliseconds: 220),
+                              height: 4,
+                              decoration: BoxDecoration(
+                                color: (isDone && doneMembers.isEmpty) ||
+                                        m < doneMembers.length
+                                    ? const Color(0xFF4CA87A)
+                                    : AppColors.dark50,
+                                borderRadius: BorderRadius.circular(999),
+                              ),
+                            ),
+                          ),
+                          if (m < 2) const SizedBox(width: 4),
+                        ],
+                      ],
+                    ),
+                  ],
                 ],
               ),
             ),
