@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../../core/router/navigation_helpers.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
@@ -390,6 +391,7 @@ class StageDetailScreen extends ConsumerWidget {
         return [
           _buildInfoBanner(
             'Settle never gives advice on your own immigration case. For that, talk to a licensed consultant or lawyer — find one in Trusted help.',
+            onTap: () => context.pushSafe('/help'),
           ),
           const SizedBox(height: 10),
           _buildActionCard(
@@ -398,13 +400,25 @@ class StageDetailScreen extends ConsumerWidget {
             onTap: () => context.push('/nearby'),
           ),
           const SizedBox(height: 8),
-          const Text(
-            'Official source: IRCC — New permanent residents ↗ · Last verified [DATE].',
-            style: TextStyle(
-              fontFamily: AppTypography.fontBody,
-              fontSize: 12,
-              height: 1.45,
-              color: Color(0xFF5A5F6B),
+          InkWell(
+            onTap: () => _openExternalUrl(
+              context,
+              'https://www.canada.ca/en/immigration-refugees-citizenship/services/new-immigrants/new-life-canada.html',
+              'IRCC — New permanent residents',
+            ),
+            borderRadius: BorderRadius.circular(6),
+            child: const Padding(
+              padding: EdgeInsets.symmetric(vertical: 2),
+              child: Text(
+                'Official source: IRCC — New permanent residents ↗ · Last verified [DATE].',
+                style: TextStyle(
+                  fontFamily: AppTypography.fontBody,
+                  fontSize: 12,
+                  height: 1.45,
+                  color: Color(0xFF5A5F6B),
+                  decoration: TextDecoration.underline,
+                ),
+              ),
             ),
           ),
         ];
@@ -432,6 +446,7 @@ class StageDetailScreen extends ConsumerWidget {
         return [
           _buildInfoBanner(
             "Settle doesn't list rentals. We'll help you check a place is real and your lease is fair.",
+            onTap: () => context.push('/task-housing'),
           ),
           const SizedBox(height: 10),
           _buildActionCard(
@@ -518,13 +533,25 @@ class StageDetailScreen extends ConsumerWidget {
             onTap: () => context.push('/nearby'),
           ),
           const SizedBox(height: 8),
-          const Text(
-            'Official source: Ontario.ca — driving with an out-of-province licence ↗ · Last verified [DATE]. General information, not legal advice.',
-            style: TextStyle(
-              fontFamily: AppTypography.fontBody,
-              fontSize: 12,
-              height: 1.45,
-              color: Color(0xFF5A5F6B),
+          InkWell(
+            onTap: () => _openExternalUrl(
+              context,
+              'https://www.ontario.ca/page/exchange-out-province-drivers-licence',
+              'Ontario.ca — driving licence',
+            ),
+            borderRadius: BorderRadius.circular(6),
+            child: const Padding(
+              padding: EdgeInsets.symmetric(vertical: 2),
+              child: Text(
+                'Official source: Ontario.ca — driving with an out-of-province licence ↗ · Last verified [DATE]. General information, not legal advice.',
+                style: TextStyle(
+                  fontFamily: AppTypography.fontBody,
+                  fontSize: 12,
+                  height: 1.45,
+                  color: Color(0xFF5A5F6B),
+                  decoration: TextDecoration.underline,
+                ),
+              ),
             ),
           ),
         ];
@@ -557,9 +584,23 @@ class StageDetailScreen extends ConsumerWidget {
                   ),
                 ),
                 const SizedBox(height: 12),
-                _buildSimpleLink("Check a broker's licence (RIBO) ↗"),
+                _buildSimpleLink(
+                  "Check a broker's licence (RIBO) ↗",
+                  onTap: () => _openExternalUrl(
+                    context,
+                    'https://www.ribo.com/',
+                    'RIBO licence lookup',
+                  ),
+                ),
                 const SizedBox(height: 6),
-                _buildSimpleLink("Check an agent's licence (FSRA) ↗"),
+                _buildSimpleLink(
+                  "Check an agent's licence (FSRA) ↗",
+                  onTap: () => _openExternalUrl(
+                    context,
+                    'https://www.fsrao.ca/',
+                    'FSRA licence lookup',
+                  ),
+                ),
               ],
             ),
           ),
@@ -810,30 +851,46 @@ class StageDetailScreen extends ConsumerWidget {
             onTap: () => context.push('/nearby'),
           ),
           const SizedBox(height: 10),
-          const FigmaNoticeBanner(
-            isWarmAlert: true,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Starting over at work is hard',
-                  style: TextStyle(
-                    fontFamily: AppTypography.fontBody,
-                    fontSize: 15,
-                    fontWeight: FontWeight.w600,
-                    color: Color(0xFF5C1518),
+          InkWell(
+            onTap: () => context.push('/check-in'),
+            borderRadius: BorderRadius.circular(13),
+            child: const FigmaNoticeBanner(
+              isWarmAlert: true,
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Starting over at work is hard',
+                          style: TextStyle(
+                            fontFamily: AppTypography.fontBody,
+                            fontSize: 15,
+                            fontWeight: FontWeight.w600,
+                            color: Color(0xFF5C1518),
+                          ),
+                        ),
+                        SizedBox(height: 2),
+                        Text(
+                          "It's common to feel it. Here's where to find support.",
+                          style: TextStyle(
+                            fontFamily: AppTypography.fontBody,
+                            fontSize: 13,
+                            color: Color(0xFF5C1518),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
-                ),
-                SizedBox(height: 2),
-                Text(
-                  "It's common to feel it. Here's where to find support.",
-                  style: TextStyle(
-                    fontFamily: AppTypography.fontBody,
-                    fontSize: 13,
-                    color: Color(0xFF5C1518),
+                  SizedBox(width: 8),
+                  Icon(
+                    Icons.chevron_right_rounded,
+                    size: 20,
+                    color: AppColors.red,
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
           const SizedBox(height: 8),
@@ -850,41 +907,55 @@ class StageDetailScreen extends ConsumerWidget {
 
       case '10':
         return [
-          const FigmaNoticeBanner(
-            isWarmAlert: true,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Belonging takes time',
-                  style: TextStyle(
-                    fontFamily: AppTypography.fontHeading,
-                    fontSize: 19,
-                    fontWeight: FontWeight.w600,
-                    color: Color(0xFF5C1518),
+          InkWell(
+            onTap: () => context.push('/check-in'),
+            borderRadius: BorderRadius.circular(13),
+            child: const FigmaNoticeBanner(
+              isWarmAlert: true,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Belonging takes time',
+                    style: TextStyle(
+                      fontFamily: AppTypography.fontHeading,
+                      fontSize: 19,
+                      fontWeight: FontWeight.w600,
+                      color: Color(0xFF5C1518),
+                    ),
                   ),
-                ),
-                SizedBox(height: 6),
-                Text(
-                  'Missing home and feeling like an outsider are part of almost every move. Small, regular connections help more than big plans.',
-                  style: TextStyle(
-                    fontFamily: AppTypography.fontBody,
-                    fontSize: 14,
-                    height: 1.5,
-                    color: Color(0xFF5C1518),
+                  SizedBox(height: 6),
+                  Text(
+                    'Missing home and feeling like an outsider are part of almost every move. Small, regular connections help more than big plans.',
+                    style: TextStyle(
+                      fontFamily: AppTypography.fontBody,
+                      fontSize: 14,
+                      height: 1.5,
+                      color: Color(0xFF5C1518),
+                    ),
                   ),
-                ),
-                SizedBox(height: 6),
-                Text(
-                  'How are you doing this week?',
-                  style: TextStyle(
-                    fontFamily: AppTypography.fontBody,
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.red,
+                  SizedBox(height: 6),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        'How are you doing this week?',
+                        style: TextStyle(
+                          fontFamily: AppTypography.fontBody,
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.red,
+                        ),
+                      ),
+                      Icon(
+                        Icons.chevron_right_rounded,
+                        size: 20,
+                        color: AppColors.red,
+                      ),
+                    ],
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
           const SizedBox(height: 10),
@@ -900,8 +971,8 @@ class StageDetailScreen extends ConsumerWidget {
     }
   }
 
-  Widget _buildInfoBanner(String text) {
-    return FigmaNoticeBanner(
+  Widget _buildInfoBanner(String text, {VoidCallback? onTap}) {
+    final banner = FigmaNoticeBanner(
       isWarmAlert: true,
       padding: const EdgeInsets.all(14),
       child: Row(
@@ -920,9 +991,47 @@ class StageDetailScreen extends ConsumerWidget {
               ),
             ),
           ),
+          if (onTap != null) ...[
+            const SizedBox(width: 8),
+            const Icon(
+              Icons.chevron_right_rounded,
+              size: 20,
+              color: AppColors.red,
+            ),
+          ],
         ],
       ),
     );
+    if (onTap == null) return banner;
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(13),
+      child: banner,
+    );
+  }
+
+  Future<void> _openExternalUrl(
+    BuildContext context,
+    String url,
+    String label,
+  ) async {
+    try {
+      final ok = await launchUrl(
+        Uri.parse(url),
+        mode: LaunchMode.externalApplication,
+      );
+      if (!ok && context.mounted) {
+        ScaffoldMessenger.of(context)
+          ..clearSnackBars()
+          ..showSnackBar(SnackBar(content: Text('Could not open $label')));
+      }
+    } catch (_) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context)
+          ..clearSnackBars()
+          ..showSnackBar(SnackBar(content: Text('Opening $label')));
+      }
+    }
   }
 
   Widget _buildActionCard({
@@ -978,20 +1087,29 @@ class StageDetailScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildSimpleLink(String title) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        Text(
-          title,
-          style: const TextStyle(
-            fontFamily: AppTypography.fontBody,
-            fontSize: 15,
-            fontWeight: FontWeight.w600,
-            color: AppColors.primary,
-          ),
+  Widget _buildSimpleLink(String title, {VoidCallback? onTap}) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(6),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 4),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Expanded(
+              child: Text(
+                title,
+                style: const TextStyle(
+                  fontFamily: AppTypography.fontBody,
+                  fontSize: 15,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.primary,
+                ),
+              ),
+            ),
+          ],
         ),
-      ],
+      ),
     );
   }
 

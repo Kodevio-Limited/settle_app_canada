@@ -144,4 +144,51 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Your journey'), findsOneWidget);
   });
+
+  testWidgets('Stage bottom red/warm alert banners navigate to target screens',
+      (tester) async {
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 2.0;
+    addTearDown(() => tester.view.resetPhysicalSize());
+
+    // Stage 9 (Work & credentials) -> "Starting over at work is hard" -> 7.3 CheckIn
+    await tester.pumpWidget(createTestApp('/stages/9'));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('Starting over at work is hard'),
+      300,
+    );
+    await tester.tap(find.text('Starting over at work is hard'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('manageable does settling feel'), findsWidgets);
+
+    // Stage 10 (Community & belonging) -> "How are you doing this week?" -> 7.3 CheckIn
+    await tester.pumpWidget(createTestApp('/stages/10'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('How are you doing this week?'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('manageable does settling feel'), findsWidgets);
+
+    // Stage 1 (Status) -> warm Trusted help notice -> Help (7.1)
+    await tester.pumpWidget(createTestApp('/stages/1'));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.textContaining('find one in Trusted help'),
+      300,
+    );
+    await tester.tap(find.textContaining('find one in Trusted help'));
+    await tester.pumpAndSettle();
+    expect(find.text('Trusted help'), findsWidgets);
+
+    // Stage 3 (Housing) -> warm housing notice -> TaskHousing
+    await tester.pumpWidget(createTestApp('/stages/3'));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.textContaining("Settle doesn't list rentals"),
+      300,
+    );
+    await tester.tap(find.textContaining("Settle doesn't list rentals"));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Know your rights'), findsWidgets);
+  });
 }
