@@ -2,6 +2,7 @@ import 'package:go_router/go_router.dart';
 import 's12_s13_s22_routes.dart';
 import 'generated_routes.dart';
 import 'explore_routes.dart';
+import '../../features/explore/screens/explore_list_screens.dart';
 import '../../features/profile/privacy_policy_screen.dart';
 import '../../features/auth/main_welcome_screen.dart';
 import '../../features/auth/sign_up_screen.dart';
@@ -702,6 +703,10 @@ GoRouter createRouter({String initialLocation = '/'}) {
             ],
           ),
         ],
+      ),
+      GoRoute(
+        path: '/explore-filters',
+        builder: (context, state) => const ExploreFiltersScreen(),
       ),
       ...s12S13S22Routes,
       ...generatedContentRoutes,

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:settle_app/core/data/explore_figma_data.dart';
+import 'package:settle_app/core/router/app_router.dart';
 import 'package:settle_app/features/explore/providers/explore_providers.dart';
 import 'package:settle_app/features/explore/screens/explore_detail_templates.dart';
 import 'package:settle_app/features/explore/screens/explore_list_screens.dart';
@@ -68,5 +69,48 @@ void main() {
     await tester.tap(find.text('Toronto, ON'));
     await tester.pump();
     expect(container.read(exploreCityProvider), 'Toronto');
+  });
+
+  testWidgets('Explore filter chips open 20.10 ExploreFiltersScreen and filter results', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(600, 1000));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
+    final router = createRouter(initialLocation: '/explore');
+    await tester.pumpWidget(
+      ProviderScope(
+        child: MaterialApp.router(routerConfig: router),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // Tapping 'Offers' opens 20.10 Filters sheet with Offers pre-selected
+    await tester.tap(find.text('Offers'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(ExploreFiltersScreen), findsOneWidget);
+    expect(find.text('Filters'), findsOneWidget);
+    expect(find.text('Hide sponsored offers'), findsOneWidget);
+    expect(find.textContaining('results'), findsOneWidget);
+
+    // Confirming 'Show N results' returns to Explore filtered to offers
+    await tester.tap(find.textContaining('results'));
+    await tester.pumpAndSettle();
+    expect(find.text('[Partner store] · winter coats'), findsOneWidget);
+    expect(find.text('Fun skate at Celebration Square'), findsNothing);
+
+    // Tapping 'Free' -> 20.10 -> Reset restores all Explore sections
+    await tester.tap(find.text('Free'));
+    await tester.pumpAndSettle();
+    expect(find.byType(ExploreFiltersScreen), findsOneWidget);
+
+    await tester.tap(find.text('Reset'));
+    await tester.pumpAndSettle();
+    expect(find.text('Fun skate at Celebration Square'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('[Partner store] · winter coats'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('[Partner store] · winter coats'), findsOneWidget);
   });
 }

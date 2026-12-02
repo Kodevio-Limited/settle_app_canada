@@ -386,3 +386,200 @@ class _ExploreCityScreenState extends ConsumerState<ExploreCityScreen> {
     );
   }
 }
+
+/// 20.10 Explore · Filters sheet.
+class ExploreFiltersScreen extends ConsumerWidget {
+  const ExploreFiltersScreen({super.key});
+
+  static const _showOptions = ['Places', 'Events', 'Free passes', 'Offers'];
+  static const _costOptions = ['Free', 'Under \$20', 'Any'];
+  static const _goodForOptions = ['Kids', 'Teens', 'Seniors', 'Accessible'];
+  static const _gettingThereOptions = ['Walk', 'Transit', 'Car'];
+  static const _distanceOptions = ['5 km', '10 km', '25 km', 'Day trips'];
+
+  void _closeSheet(BuildContext context) {
+    final router = GoRouter.maybeOf(context);
+    if (router != null) {
+      if (router.canPop()) {
+        router.pop();
+      } else {
+        router.go('/explore');
+      }
+    } else if (Navigator.of(context).canPop()) {
+      Navigator.of(context).pop();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final filters = ref.watch(exploreSheetFiltersProvider);
+    final notifier = ref.read(exploreSheetFiltersProvider.notifier);
+    final count = filters.estimatedResultCount();
+
+    return Scaffold(
+      backgroundColor: AppColors.bg,
+      body: SafeArea(
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+              child: Row(
+                children: [
+                  FigmaCircleActionButton(
+                    icon: const Icon(Icons.close_rounded, color: AppColors.mainFont),
+                    tooltip: 'Close filters',
+                    onPressed: () => _closeSheet(context),
+                  ),
+                  Expanded(
+                    child: Text(
+                      'Filters',
+                      textAlign: TextAlign.center,
+                      style: AppTypography.h2.copyWith(color: AppColors.mainFont),
+                    ),
+                  ),
+                  TextButton(
+                    onPressed: () {
+                      notifier.reset();
+                      ref.read(exploreFilterProvider.notifier).reset();
+                      _closeSheet(context);
+                    },
+                    child: Text(
+                      'Reset',
+                      style: AppTypography.body2.copyWith(
+                        color: AppColors.primary,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 20),
+                children: [
+                  _FilterSection(
+                    title: 'Show',
+                    options: _showOptions,
+                    isSelected: (opt) => filters.showCategories.contains(opt),
+                    onTap: notifier.toggleShow,
+                  ),
+                  const SizedBox(height: 18),
+                  _FilterSection(
+                    title: 'Cost',
+                    options: _costOptions,
+                    isSelected: (opt) => filters.cost == opt,
+                    onTap: notifier.setCost,
+                  ),
+                  const SizedBox(height: 18),
+                  _FilterSection(
+                    title: 'Good for',
+                    options: _goodForOptions,
+                    isSelected: (opt) => filters.goodFor.contains(opt),
+                    onTap: notifier.toggleGoodFor,
+                  ),
+                  const SizedBox(height: 18),
+                  _FilterSection(
+                    title: 'Getting there',
+                    options: _gettingThereOptions,
+                    isSelected: (opt) => filters.gettingThere.contains(opt),
+                    onTap: notifier.toggleGettingThere,
+                  ),
+                  const SizedBox(height: 18),
+                  _FilterSection(
+                    title: 'Distance',
+                    options: _distanceOptions,
+                    isSelected: (opt) => filters.distance == opt,
+                    onTap: notifier.toggleDistance,
+                  ),
+                  const SizedBox(height: 18),
+                  FigmaSurfaceCard(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 8,
+                    ),
+                    child: SwitchListTile.adaptive(
+                      contentPadding: EdgeInsets.zero,
+                      title: Text(
+                        'Hide sponsored offers',
+                        style: AppTypography.body1.copyWith(
+                          color: AppColors.mainFont,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                      value: filters.hideSponsoredOffers,
+                      activeTrackColor: AppColors.primary,
+                      onChanged: notifier.setHideSponsored,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+              child: SettleButton(
+                label: 'Show $count results',
+                onPressed: () {
+                  ref
+                      .read(exploreFilterProvider.notifier)
+                      .setFilters(filters.toQuickChips());
+                  _closeSheet(context);
+                },
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _FilterSection extends StatelessWidget {
+  final String title;
+  final List<String> options;
+  final bool Function(String) isSelected;
+  final ValueChanged<String> onTap;
+
+  const _FilterSection({
+    required this.title,
+    required this.options,
+    required this.isSelected,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          title,
+          style: AppTypography.h3.copyWith(color: AppColors.mainFont),
+        ),
+        const SizedBox(height: 10),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: options.map((opt) {
+            final selected = isSelected(opt);
+            return ChoiceChip(
+              label: Text(opt),
+              selected: selected,
+              onSelected: (_) => onTap(opt),
+              selectedColor: AppColors.primary,
+              backgroundColor: Colors.white,
+              labelStyle: AppTypography.body2.copyWith(
+                color: selected ? Colors.white : AppColors.mainFont,
+                fontWeight: FontWeight.w600,
+              ),
+              shape: const StadiumBorder(),
+              side: BorderSide(
+                color: selected ? AppColors.primary : AppColors.divider,
+              ),
+            );
+          }).toList(),
+        ),
+      ],
+    );
+  }
+}

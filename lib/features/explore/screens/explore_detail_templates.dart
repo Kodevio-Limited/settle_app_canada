@@ -72,8 +72,13 @@ class ExploreListTemplateScreen extends ConsumerWidget {
                     child: ChoiceChip(
                       label: Text(chip),
                       selected: selected,
-                      onSelected: (_) =>
-                          ref.read(exploreFilterProvider.notifier).toggle(chip),
+                      onSelected: (_) {
+                        ref.read(exploreFilterProvider.notifier).selectOnly(chip);
+                        ref
+                            .read(exploreSheetFiltersProvider.notifier)
+                            .applyQuickChip(chip);
+                        GoRouter.maybeOf(context)?.push('/explore-filters');
+                      },
                       selectedColor: AppColors.primary,
                       backgroundColor: Colors.white,
                       labelStyle: AppTypography.caption1.copyWith(
