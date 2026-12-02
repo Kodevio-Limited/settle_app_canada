@@ -37,6 +37,21 @@ void main() {
       expect(find.text('See all shared tasks'), findsOneWidget);
 
       expect(find.textContaining('Only you see this household'), findsOneWidget);
+
+      // No family member card should be auto-selected with a highlight border
+      for (final member in ['Layla', 'Omar', 'Yasmin', 'Sami', 'Nour']) {
+        final cardFinder = find.ancestor(
+          of: find.text(member),
+          matching: find.byType(Container),
+        );
+        final hasSelectionBorder = tester.widgetList<Container>(cardFinder).any(
+              (c) {
+                final deco = c.decoration;
+                return deco is BoxDecoration && deco.border != null;
+              },
+            );
+        expect(hasSelectionBorder, isFalse, reason: '$member should not have auto-selected border');
+      }
     });
   });
 

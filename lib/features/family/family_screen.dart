@@ -73,7 +73,6 @@ class FamilyScreen extends StatelessWidget {
       progressPercent: 0,
       avatarColor: Color(0xFF6B4C8A),
       route: '/family/member-child',
-      hasBorder: true,
     ),
   ];
 
