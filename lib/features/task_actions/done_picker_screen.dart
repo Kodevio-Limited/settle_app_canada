@@ -21,7 +21,24 @@ class DonePickerScreen extends ConsumerStatefulWidget {
 
 class _DonePickerScreenState extends ConsumerState<DonePickerScreen> {
   final Set<String> _selectedPeople = {'Layla'};
+  Set<String> _alreadyDonePeople = const {};
   String _selectedWhen = 'Today';
+
+  @override
+  void initState() {
+    super.initState();
+    final key = widget.taskTitle.trim().toLowerCase();
+    final existing = ref.read(taskMemberDoneProvider)[key] ?? const <String>{};
+    _alreadyDonePeople = existing;
+    if (existing.isNotEmpty) {
+      _selectedPeople.clear();
+      const allMembers = ['Layla', 'Omar', 'Yasmin'];
+      final nextOpen = allMembers.where((m) => !existing.contains(m)).firstOrNull;
+      if (nextOpen != null) {
+        _selectedPeople.add(nextOpen);
+      }
+    }
+  }
   final List<String> _whenOptions = [
     'Today',
     'Yesterday',
@@ -157,9 +174,14 @@ class _DonePickerScreenState extends ConsumerState<DonePickerScreen> {
 
                   SettleButton(
                     label: 'Save',
-                    onPressed: _selectedPeople.isEmpty
+                    onPressed: (_selectedPeople.isEmpty &&
+                            _alreadyDonePeople.isEmpty)
                         ? null
                         : () {
+                            final allToSave = {
+                              ..._alreadyDonePeople,
+                              ..._selectedPeople,
+                            };
                             final taskNotifier =
                                 ref.read(taskDoneProvider.notifier);
                             final memberNotifier =
@@ -167,7 +189,7 @@ class _DonePickerScreenState extends ConsumerState<DonePickerScreen> {
                             taskNotifier.markDone(widget.taskTitle);
                             memberNotifier.markMembersDone(
                               widget.taskTitle,
-                              _selectedPeople,
+                              allToSave,
                             );
                             final originTitle =
                                 ref.read(lastOpenedTaskTitleProvider);
@@ -175,7 +197,7 @@ class _DonePickerScreenState extends ConsumerState<DonePickerScreen> {
                               taskNotifier.markDone(originTitle);
                               memberNotifier.markMembersDone(
                                 originTitle,
-                                _selectedPeople,
+                                allToSave,
                               );
                             }
                             context.push('/task-done');
@@ -191,25 +213,33 @@ class _DonePickerScreenState extends ConsumerState<DonePickerScreen> {
   }
 
   Widget _buildPersonRow(String name, String initial, Color bg) {
-    final isChecked = _selectedPeople.contains(name);
+    final isAlreadyDone = _alreadyDonePeople.contains(name);
+    final isChecked = isAlreadyDone || _selectedPeople.contains(name);
     return InkWell(
-      onTap: () {
-        setState(() {
-          if (isChecked) {
-            _selectedPeople.remove(name);
-          } else {
-            _selectedPeople.add(name);
-          }
-        });
-      },
+      onTap: isAlreadyDone
+          ? null
+          : () {
+              setState(() {
+                if (_selectedPeople.contains(name)) {
+                  _selectedPeople.remove(name);
+                } else {
+                  _selectedPeople.add(name);
+                }
+              });
+            },
       borderRadius: BorderRadius.circular(55),
       child: Container(
         height: 56,
         padding: const EdgeInsets.symmetric(horizontal: 14),
         decoration: BoxDecoration(
-          color: AppColors.white500,
+          color: isAlreadyDone
+              ? AppColors.secondary.withValues(alpha: 0.1)
+              : AppColors.white500,
           borderRadius: BorderRadius.circular(55),
-          boxShadow: isChecked ? kFigmaSelectedGlow : null,
+          border: isAlreadyDone
+              ? Border.all(color: AppColors.secondary, width: 1.5)
+              : null,
+          boxShadow: (!isAlreadyDone && isChecked) ? kFigmaSelectedGlow : null,
         ),
         child: Row(
           children: [
@@ -228,12 +258,12 @@ class _DonePickerScreenState extends ConsumerState<DonePickerScreen> {
             const SizedBox(width: 12),
             Expanded(
               child: Text(
-                name,
+                isAlreadyDone ? '$name · Done' : name,
                 style: TextStyle(
                   fontFamily: AppTypography.fontBody,
                   fontSize: 15.5,
                   fontWeight: isChecked ? FontWeight.w600 : FontWeight.w500,
-                  color: AppColors.mainFont,
+                  color: isAlreadyDone ? AppColors.secondary : AppColors.mainFont,
                 ),
               ),
             ),
@@ -242,7 +272,11 @@ class _DonePickerScreenState extends ConsumerState<DonePickerScreen> {
               height: 24,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: isChecked ? AppColors.primary : Colors.transparent,
+                color: isAlreadyDone
+                    ? AppColors.secondary
+                    : isChecked
+                        ? AppColors.primary
+                        : Colors.transparent,
                 border: isChecked
                     ? null
                     : Border.all(color: AppColors.dark100, width: 1.5),
