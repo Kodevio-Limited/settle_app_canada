@@ -25,22 +25,50 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> {
     final doneTasks = ref.watch(taskDoneProvider);
     final doneMembersMap = ref.watch(taskMemberDoneProvider);
 
-    bool isStageComplete(String id) {
-      if (doneStages.contains(id)) return true;
-      final match = allStagesData.where((s) => s.id == id).firstOrNull;
-      if (match == null || match.tasks.isEmpty) return false;
-      return match.tasks.every(
-        (t) => t.isDone || doneTasks.contains(t.title.trim().toLowerCase()),
+    bool stageAppliesToPerson(String id, String person) {
+      if (person == 'Everyone') return true;
+      final lower = person.toLowerCase();
+      if (lower == 'sami' || lower == 'nour') {
+        return const {'1', '2', '4', '7', '10'}.contains(id);
+      }
+      if (lower == 'yasmin') {
+        return const {'1', '2', '4', '7', '8', '9', '10'}.contains(id);
+      }
+      return true;
+    }
+
+    bool isTaskDoneForFilter(StageTask t) {
+      if (t.isDone) return true;
+      final key = t.title.trim().toLowerCase();
+      if (_selectedPerson == 'Everyone') {
+        return doneTasks.contains(key);
+      }
+      final members = doneMembersMap[key] ?? const <String>{};
+      return members.any(
+        (m) => m.toLowerCase() == _selectedPerson.toLowerCase(),
       );
+    }
+
+    bool isStageComplete(String id) {
+      if (_selectedPerson == 'Everyone' && doneStages.contains(id)) return true;
+      final match = allStagesData.where((s) => s.id == id).firstOrNull;
+      if (match == null || match.tasks.isEmpty) {
+        return doneStages.contains(id);
+      }
+      return match.tasks.every(isTaskDoneForFilter);
     }
 
     String stageDoneSubtitle(String id, String fallback) {
       final match = allStagesData.where((s) => s.id == id).firstOrNull;
       if (match == null || match.tasks.isEmpty) return fallback;
-      final doneCount = match.tasks
-          .where((t) =>
-              t.isDone || doneTasks.contains(t.title.trim().toLowerCase()))
-          .length;
+      final doneCount = match.tasks.where(isTaskDoneForFilter).length;
+      if (_selectedPerson != 'Everyone') {
+        if (doneCount == 0) return '$_selectedPerson · 0 of ${match.tasks.length} done';
+        if (doneCount >= match.tasks.length) {
+          return '$_selectedPerson · Done ($doneCount of ${match.tasks.length})';
+        }
+        return '$_selectedPerson · $doneCount of ${match.tasks.length} done';
+      }
       final memberCount = match.tasks.fold<int>(
         0,
         (acc, t) =>
@@ -65,10 +93,7 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> {
       final total = match.tasks.length;
       final done = isStageComplete(id)
           ? total
-          : match.tasks
-              .where((t) =>
-                  t.isDone || doneTasks.contains(t.title.trim().toLowerCase()))
-              .length;
+          : match.tasks.where(isTaskDoneForFilter).length;
       return (done, total);
     }
     final destinationCity = onboardingState.city.isNotEmpty
@@ -219,7 +244,7 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> {
                   ),
                   Column(
                     children: [
-                      for (final item in const [
+                      for (final item in [
                         ('1', 1, 'Status & arrival documents', '3 tasks · arrival documents'),
                         ('2', 2, 'Paperwork', 'In progress · 1 of 4 · SIN, health cards, tax'),
                         ('3', 3, 'Housing', '8 tasks · finding a place, lease, moving in'),
@@ -230,7 +255,7 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> {
                         ('8', 8, 'Money & benefits', '8 tasks · bank, credit, benefits, taxes'),
                         ('9', 9, 'Work & credentials', '8 tasks · résumé, rights, P.Eng. licence'),
                         ('10', 10, 'Community & belonging', '2 tasks · library, local groups'),
-                      ])
+                      ].where((it) => stageAppliesToPerson(it.$1, _selectedPerson)))
                         _buildTimelineStage(
                           context,
                           stageId: item.$1,
