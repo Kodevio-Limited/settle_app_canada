@@ -808,7 +808,7 @@ const Map<String, ExploreDetailPageData> kExploreDetailPages = {
     bannerStart: Color(0xFF4B5563),
     bannerEnd: Color(0xFF1F2937),
     bannerIcon: Icons.local_offer_rounded,
-    promoCode: '[CODE]',
+    promoCode: 'SETTLE20',
     isSponsored: true,
     showSecondarySave: false,
     grid: [

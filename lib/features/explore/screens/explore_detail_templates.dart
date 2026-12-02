@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -304,69 +305,7 @@ class ExploreDetailTemplateScreen extends ConsumerWidget {
             ],
             if (data.promoCode != null) ...[
               const SizedBox(height: 14),
-              InkWell(
-                onTap: () {
-                  Clipboard.setData(ClipboardData(text: data.promoCode!));
-                  ScaffoldMessenger.of(context)
-                    ..clearSnackBars()
-                    ..showSnackBar(
-                      SnackBar(
-                        duration: const Duration(seconds: 2),
-                        content: Text('Copied ${data.promoCode}'),
-                      ),
-                    );
-                },
-                borderRadius: BorderRadius.circular(18),
-                child: Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 20,
-                    vertical: 20,
-                  ),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(18),
-                    border: Border.all(
-                      color: AppColors.dark200,
-                      width: 1.5,
-                    ),
-                  ),
-                  child: Column(
-                    children: [
-                      Text(
-                        'Your code',
-                        style: AppTypography.caption1.copyWith(
-                          color: AppColors.dark200,
-                        ),
-                      ),
-                      const SizedBox(height: 6),
-                      Text(
-                        data.promoCode!,
-                        style: AppTypography.h1.copyWith(
-                          color: AppColors.mainFont,
-                          letterSpacing: 1.5,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        'Show at checkout or enter online',
-                        style: AppTypography.caption1.copyWith(
-                          color: AppColors.dark300,
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      Text(
-                        'Copy code',
-                        style: AppTypography.body2.copyWith(
-                          color: AppColors.primary,
-                          fontWeight: FontWeight.w600,
-                          decoration: TextDecoration.underline,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
+              _PromoCodeCard(code: data.promoCode!),
             ],
             const SizedBox(height: 16),
             for (int i = 0; i < data.grid.length; i += 2) ...[
@@ -811,6 +750,106 @@ class _TagPill extends StatelessWidget {
           color: fg,
           fontWeight: FontWeight.w600,
           fontSize: 11,
+        ),
+      ),
+    );
+  }
+}
+
+class _PromoCodeCard extends StatefulWidget {
+  final String code;
+  const _PromoCodeCard({required this.code});
+
+  @override
+  State<_PromoCodeCard> createState() => _PromoCodeCardState();
+}
+
+class _PromoCodeCardState extends State<_PromoCodeCard> {
+  bool _copied = false;
+  Timer? _resetTimer;
+
+  @override
+  void dispose() {
+    _resetTimer?.cancel();
+    super.dispose();
+  }
+
+  void _copyCode() {
+    Clipboard.setData(ClipboardData(text: widget.code));
+    _resetTimer?.cancel();
+    setState(() => _copied = true);
+    _resetTimer = Timer(const Duration(seconds: 2), () {
+      if (mounted) setState(() => _copied = false);
+    });
+    ScaffoldMessenger.of(context)
+      ..clearSnackBars()
+      ..showSnackBar(
+        SnackBar(
+          duration: const Duration(seconds: 2),
+          content: Text('Copied ${widget.code}'),
+        ),
+      );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: _copyCode,
+      borderRadius: BorderRadius.circular(18),
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(
+            color: _copied ? AppColors.secondary : AppColors.dark200,
+            width: 1.5,
+          ),
+        ),
+        child: Column(
+          children: [
+            Text(
+              'Your code',
+              style: AppTypography.caption1.copyWith(color: AppColors.dark200),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              widget.code,
+              style: AppTypography.h1.copyWith(
+                color: AppColors.mainFont,
+                letterSpacing: 1.5,
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              'Show at checkout or enter online',
+              style: AppTypography.caption1.copyWith(color: AppColors.dark300),
+            ),
+            const SizedBox(height: 8),
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (_copied) ...[
+                  const Icon(
+                    Icons.check_rounded,
+                    size: 16,
+                    color: AppColors.secondary,
+                  ),
+                  const SizedBox(width: 4),
+                ],
+                Text(
+                  _copied ? 'Copied' : 'Copy code',
+                  style: AppTypography.body2.copyWith(
+                    color: _copied ? AppColors.secondary : AppColors.primary,
+                    fontWeight: FontWeight.w600,
+                    decoration:
+                        _copied ? TextDecoration.none : TextDecoration.underline,
+                  ),
+                ),
+              ],
+            ),
+          ],
         ),
       ),
     );

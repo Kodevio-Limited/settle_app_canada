@@ -48,8 +48,13 @@ void main() {
     await tester.pumpWidget(
       _wrap(ExploreDetailTemplateScreen(data: kExploreDetailPages['partner-winter-coats']!)),
     );
-    expect(find.text('[CODE]'), findsOneWidget);
+    expect(find.text('SETTLE20'), findsOneWidget);
     expect(find.text('Copy code'), findsOneWidget);
+
+    await tester.tap(find.text('Copy code'));
+    await tester.pump();
+    expect(find.text('Copied'), findsOneWidget);
+    expect(find.text('Copied SETTLE20'), findsOneWidget);
   });
 
   testWidgets('ExploreCityScreen updates exploreCityProvider', (tester) async {
