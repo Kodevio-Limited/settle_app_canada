@@ -211,7 +211,7 @@ void main() {
     expect(find.text('Read the full Privacy Policy'), findsOneWidget);
     await tester.tap(find.text('Read the full Privacy Policy'));
     await tester.pumpAndSettle();
-    expect(find.text('Full Privacy Policy (Phase 12)'), findsOneWidget);
+    expect(find.text('Terms and Privacy Policy'), findsOneWidget);
 
     // 1.6 NotifPermission -> Turn on reminders -> 1.7 LocationPermission
     await tester.pumpWidget(createTestApp('/notif-permission'));

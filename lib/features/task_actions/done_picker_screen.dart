@@ -300,9 +300,11 @@ class _DonePickerScreenState extends ConsumerState<DonePickerScreen> {
                                     isUserAdded: true,
                                   ),
                                 );
-                            ref
-                                .read(lastCalendarFocusDateProvider.notifier)
-                                .state = chosenDate;
+                            if (_selectedWhen == 'Pick a date…') {
+                              ref
+                                  .read(lastCalendarFocusDateProvider.notifier)
+                                  .state = chosenDate;
+                            }
                             context.push('/task-done');
                           },
                   ),
