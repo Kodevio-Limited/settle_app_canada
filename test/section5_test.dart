@@ -162,4 +162,43 @@ void main() {
       expect(find.text('Change update alerts'), findsOneWidget);
     });
   });
+
+  group('Calendar state sync from DonePicker and Snooze', () {
+    testWidgets('DonePicker Pick a date updates TaskDoneScreen and CalendarScreen',
+        (tester) async {
+      await tester.binding.setSurfaceSize(const Size(600, 1200));
+      final router = createRouter(initialLocation: '/done-picker');
+      await tester.pumpWidget(
+        ProviderScope(
+          child: MaterialApp.router(
+            routerConfig: router,
+            theme: createAppTheme(),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      // Select 'Pick a date…' from the When dropdown
+      await tester.tap(find.text('Today'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Pick a date…').last);
+      await tester.pumpAndSettle();
+
+      // Material date picker opens -> confirm date
+      expect(find.text('OK'), findsOneWidget);
+      await tester.tap(find.text('OK'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Selected date:'), findsOneWidget);
+
+      // Save -> TaskDoneScreen shows 'Updated on Calendar' card
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Updated on Calendar ·'), findsOneWidget);
+
+      // Tap 'Updated on Calendar' -> CalendarScreen focuses on that date and displays the task
+      await tester.tap(find.textContaining('Updated on Calendar ·'));
+      await tester.pumpAndSettle();
+      expect(find.text('Apply for your SIN'), findsOneWidget);
+    });
+  });
 }

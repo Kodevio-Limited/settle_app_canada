@@ -9,6 +9,7 @@ import '../../../core/theme/app_typography.dart';
 import '../../../core/utils/map_launcher.dart';
 import '../../../core/widgets/figma_onboarding_widgets.dart';
 import '../../../core/widgets/settle_button.dart';
+import '../../reminders/providers/calendar_provider.dart';
 import '../providers/explore_providers.dart';
 
 /// List screen template matching 20.2, 20.4, 20.6, 20.7, 20.11.
@@ -446,6 +447,21 @@ class ExploreDetailTemplateScreen extends ConsumerWidget {
                         ref
                             .read(exploreCalendarProvider.notifier)
                             .saveEvent(data.id, picked);
+                        final normalized = normalizeCalendarDate(picked);
+                        ref.read(calendarEventsProvider.notifier).upsertEvent(
+                              CalendarEvent(
+                                id: 'explore_${data.id}',
+                                title: data.title,
+                                subtitle:
+                                    '${formatShortMonthDay(normalized)} · From Explore',
+                                date: normalized,
+                                status: CalendarEventStatus.planned,
+                                routePath: '/explore/${data.id}',
+                                isUserAdded: true,
+                              ),
+                            );
+                        ref.read(lastCalendarFocusDateProvider.notifier).state =
+                            normalized;
                         ScaffoldMessenger.of(context)
                           ..clearSnackBars()
                           ..showSnackBar(

@@ -6,6 +6,7 @@ import '../../core/theme/app_typography.dart';
 import '../../core/widgets/figma_onboarding_widgets.dart';
 import '../../core/widgets/settle_button.dart';
 import '../journey/providers/journey_progress_provider.dart';
+import '../reminders/providers/calendar_provider.dart';
 
 class DonePickerScreen extends ConsumerStatefulWidget {
   final String taskTitle;
@@ -23,6 +24,37 @@ class _DonePickerScreenState extends ConsumerState<DonePickerScreen> {
   final Set<String> _selectedPeople = {'Layla'};
   Set<String> _alreadyDonePeople = const {};
   String _selectedWhen = 'Today';
+  DateTime? _pickedDate;
+
+  DateTime _resolvedDate() {
+    final now = DateTime.now();
+    switch (_selectedWhen) {
+      case 'Yesterday':
+        return normalizeCalendarDate(now.subtract(const Duration(days: 1)));
+      case 'Before we arrived':
+        return DateTime(2026, 9, 15);
+      case 'Pick a date…':
+        return normalizeCalendarDate(_pickedDate ?? now);
+      default:
+        return normalizeCalendarDate(now);
+    }
+  }
+
+  Future<void> _pickCompletionDate() async {
+    final now = DateTime.now();
+    final chosen = await showDatePicker(
+      context: context,
+      initialDate: _pickedDate ?? now,
+      firstDate: DateTime(2020),
+      lastDate: now.add(const Duration(days: 365)),
+    );
+    if (chosen != null && mounted) {
+      setState(() {
+        _pickedDate = normalizeCalendarDate(chosen);
+        _selectedWhen = 'Pick a date…';
+      });
+    }
+  }
 
   @override
   void initState() {
@@ -149,16 +181,61 @@ class _DonePickerScreenState extends ConsumerState<DonePickerScreen> {
                             ),
                           );
                         }).toList(),
-                        onChanged: (val) {
-                          if (val != null) {
-                            setState(() {
-                              _selectedWhen = val;
-                            });
+                        onChanged: (val) async {
+                          if (val == null) return;
+                          setState(() {
+                            _selectedWhen = val;
+                          });
+                          if (val == 'Pick a date…') {
+                            await _pickCompletionDate();
                           }
                         },
                       ),
                     ),
                   ),
+                  if (_selectedWhen == 'Pick a date…') ...[
+                    const SizedBox(height: 8),
+                    InkWell(
+                      onTap: _pickCompletionDate,
+                      borderRadius: BorderRadius.circular(12),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 6,
+                          vertical: 4,
+                        ),
+                        child: Row(
+                          children: [
+                            const Icon(
+                              Icons.calendar_today_rounded,
+                              size: 16,
+                              color: AppColors.primary,
+                            ),
+                            const SizedBox(width: 8),
+                            Text(
+                              'Selected date: ${formatShortDate(_pickedDate ?? DateTime.now())}',
+                              style: const TextStyle(
+                                fontFamily: AppTypography.fontBody,
+                                fontSize: 13.5,
+                                fontWeight: FontWeight.w600,
+                                color: AppColors.primary,
+                              ),
+                            ),
+                            const Spacer(),
+                            const Text(
+                              'Change',
+                              style: TextStyle(
+                                fontFamily: AppTypography.fontBody,
+                                fontSize: 13,
+                                fontWeight: FontWeight.w600,
+                                color: AppColors.primary,
+                                decoration: TextDecoration.underline,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
                   const SizedBox(height: 14),
 
                   const Text(
@@ -186,11 +263,15 @@ class _DonePickerScreenState extends ConsumerState<DonePickerScreen> {
                                 ref.read(taskDoneProvider.notifier);
                             final memberNotifier =
                                 ref.read(taskMemberDoneProvider.notifier);
+                            final chosenDate = _resolvedDate();
                             taskNotifier.markDone(widget.taskTitle);
                             memberNotifier.markMembersDone(
                               widget.taskTitle,
                               allToSave,
                             );
+                            ref
+                                .read(taskCompletionDateProvider.notifier)
+                                .setDate(widget.taskTitle, chosenDate);
                             final originTitle =
                                 ref.read(lastOpenedTaskTitleProvider);
                             if (originTitle != null) {
@@ -199,7 +280,29 @@ class _DonePickerScreenState extends ConsumerState<DonePickerScreen> {
                                 originTitle,
                                 allToSave,
                               );
+                              ref
+                                  .read(taskCompletionDateProvider.notifier)
+                                  .setDate(originTitle, chosenDate);
                             }
+                            final stageId = ref.read(lastOpenedStageIdProvider);
+                            final key = widget.taskTitle.trim().toLowerCase();
+                            ref.read(calendarEventsProvider.notifier).upsertEvent(
+                                  CalendarEvent(
+                                    id: 'done_$key',
+                                    title: widget.taskTitle,
+                                    subtitle:
+                                        '${allToSave.join(', ')} · Done (${formatShortMonthDay(chosenDate)})',
+                                    date: chosenDate,
+                                    status: CalendarEventStatus.done,
+                                    routePath: stageId != null
+                                        ? '/stages/$stageId'
+                                        : '/tasks/${Uri.encodeComponent(widget.taskTitle)}',
+                                    isUserAdded: true,
+                                  ),
+                                );
+                            ref
+                                .read(lastCalendarFocusDateProvider.notifier)
+                                .state = chosenDate;
                             context.push('/task-done');
                           },
                   ),

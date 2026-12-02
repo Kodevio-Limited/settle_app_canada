@@ -8,6 +8,7 @@ import '../../core/theme/app_typography.dart';
 import '../../core/widgets/figma_onboarding_widgets.dart';
 import '../../core/widgets/settle_button.dart';
 import '../journey/providers/journey_progress_provider.dart';
+import '../reminders/providers/calendar_provider.dart';
 
 class TaskDoneScreen extends ConsumerWidget {
   final String personName;
@@ -174,6 +175,43 @@ class TaskDoneScreen extends ConsumerWidget {
                             ),
                           ),
                         ),
+                        if (ref.watch(lastCalendarFocusDateProvider) != null) ...[
+                          const SizedBox(height: 10),
+                          FigmaSurfaceCard(
+                            radius: 14,
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 14,
+                              vertical: 12,
+                            ),
+                            onTap: () => context.push('/calendar'),
+                            child: Row(
+                              children: [
+                                const Icon(
+                                  Icons.calendar_today_rounded,
+                                  size: 18,
+                                  color: AppColors.primary,
+                                ),
+                                const SizedBox(width: 10),
+                                Expanded(
+                                  child: Text(
+                                    'Updated on Calendar · ${formatShortDate(ref.watch(lastCalendarFocusDateProvider)!)}',
+                                    style: const TextStyle(
+                                      fontFamily: AppTypography.fontBody,
+                                      fontSize: 13.5,
+                                      fontWeight: FontWeight.w600,
+                                      color: AppColors.primary,
+                                    ),
+                                  ),
+                                ),
+                                const Icon(
+                                  Icons.chevron_right_rounded,
+                                  size: 20,
+                                  color: AppColors.primary,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
                         const SizedBox(height: 24),
                       ],
                     ),

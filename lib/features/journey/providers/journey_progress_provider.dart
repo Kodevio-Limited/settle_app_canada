@@ -47,6 +47,22 @@ final taskMemberDoneProvider =
   (ref) => TaskMemberDoneNotifier(),
 );
 
+/// Tracks completion date label (e.g. 'Sep 29') per task title (lowercased).
+class TaskCompletionDateNotifier extends StateNotifier<Map<String, DateTime>> {
+  TaskCompletionDateNotifier() : super(const {});
+
+  void setDate(String title, DateTime date) {
+    final key = title.trim().toLowerCase();
+    if (key.isEmpty) return;
+    state = {...state, key: DateTime(date.year, date.month, date.day)};
+  }
+}
+
+final taskCompletionDateProvider =
+    StateNotifierProvider<TaskCompletionDateNotifier, Map<String, DateTime>>(
+  (ref) => TaskCompletionDateNotifier(),
+);
+
 /// Remembers the Stage ID and exact StageTask title that opened a task flow.
 final lastOpenedStageIdProvider = StateProvider<String?>((ref) => null);
 final lastOpenedTaskTitleProvider = StateProvider<String?>((ref) => null);

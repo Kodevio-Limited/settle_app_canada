@@ -1,20 +1,61 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
 import '../../core/widgets/figma_onboarding_widgets.dart';
 import '../../core/widgets/settle_button.dart';
+import '../journey/providers/journey_progress_provider.dart';
+import '../reminders/providers/calendar_provider.dart';
 
-class SnoozeScreen extends StatefulWidget {
+class SnoozeScreen extends ConsumerStatefulWidget {
   const SnoozeScreen({super.key});
 
   @override
-  State<SnoozeScreen> createState() => _SnoozeScreenState();
+  ConsumerState<SnoozeScreen> createState() => _SnoozeScreenState();
 }
 
-class _SnoozeScreenState extends State<SnoozeScreen> {
+class _SnoozeScreenState extends ConsumerState<SnoozeScreen> {
   int _selectedOption = 0;
   bool _addToCalendar = false;
+  DateTime? _pickedDate;
+
+  DateTime _resolvedReminderDate() {
+    final now = DateTime.now();
+    switch (_selectedOption) {
+      case 0:
+        return normalizeCalendarDate(now.add(const Duration(days: 1)));
+      case 1:
+        final daysUntilSat = (DateTime.saturday - now.weekday + 7) % 7;
+        return normalizeCalendarDate(
+          now.add(Duration(days: daysUntilSat == 0 ? 7 : daysUntilSat)),
+        );
+      case 2:
+        return normalizeCalendarDate(now.add(const Duration(days: 7)));
+      case 3:
+        return normalizeCalendarDate(
+          _pickedDate ?? now.add(const Duration(days: 1)),
+        );
+      default:
+        return normalizeCalendarDate(now.add(const Duration(days: 1)));
+    }
+  }
+
+  Future<void> _pickReminderDate() async {
+    final now = DateTime.now();
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: _pickedDate ?? now.add(const Duration(days: 1)),
+      firstDate: now,
+      lastDate: now.add(const Duration(days: 365)),
+    );
+    if (picked != null && mounted) {
+      setState(() {
+        _pickedDate = normalizeCalendarDate(picked);
+        _selectedOption = 3;
+      });
+    }
+  }
 
   final List<Map<String, String>> _options = [
     {'title': 'Tomorrow morning', 'sub': '9:00 am'},
@@ -85,10 +126,13 @@ class _SnoozeScreenState extends State<SnoozeScreen> {
                     return Padding(
                       padding: const EdgeInsets.only(bottom: 10),
                       child: InkWell(
-                        onTap: () {
+                        onTap: () async {
                           setState(() {
                             _selectedOption = idx;
                           });
+                          if (idx == 3) {
+                            await _pickReminderDate();
+                          }
                         },
                         borderRadius: BorderRadius.circular(55),
                         child: Container(
@@ -215,11 +259,35 @@ class _SnoozeScreenState extends State<SnoozeScreen> {
                   SettleButton(
                     label: 'Set reminder',
                     onPressed: () {
+                      final date = _resolvedReminderDate();
+                      final taskTitle =
+                          ref.read(lastOpenedTaskTitleProvider) ??
+                              'Settlement reminder';
+                      final sub = _addToCalendar
+                          ? '${formatShortMonthDay(date)} · in iPhone Calendar'
+                          : '${formatShortMonthDay(date)} · Planned reminder';
+                      ref.read(calendarEventsProvider.notifier).upsertEvent(
+                            CalendarEvent(
+                              id: 'snooze_${taskTitle.trim().toLowerCase()}',
+                              title: taskTitle,
+                              subtitle: sub,
+                              date: date,
+                              status: CalendarEventStatus.planned,
+                              routePath: '/reminders',
+                              isUserAdded: true,
+                            ),
+                          );
+                      ref.read(lastCalendarFocusDateProvider.notifier).state =
+                          date;
                       context.pop();
                       ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text("Reminder set! We'll notify you."),
-                          duration: Duration(seconds: 2),
+                        SnackBar(
+                          content: Text(
+                            _addToCalendar
+                                ? 'Reminder added to calendar for ${formatShortMonthDay(date)}.'
+                                : "Reminder set! We'll notify you.",
+                          ),
+                          duration: const Duration(seconds: 2),
                         ),
                       );
                     },
