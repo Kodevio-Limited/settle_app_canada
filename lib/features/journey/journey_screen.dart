@@ -5,6 +5,7 @@ import '../../core/router/navigation_helpers.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
 import '../onboarding/onboarding_provider.dart';
+import '../stages/models/stage_data.dart';
 import 'providers/journey_progress_provider.dart';
 
 class JourneyScreen extends ConsumerStatefulWidget {
@@ -21,6 +22,30 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> {
   Widget build(BuildContext context) {
     final onboardingState = ref.watch(onboardingProvider);
     final doneStages = ref.watch(stageDoneProvider);
+    final doneTasks = ref.watch(taskDoneProvider);
+
+    bool isStageComplete(String id) {
+      if (doneStages.contains(id)) return true;
+      final match = allStagesData.where((s) => s.id == id).firstOrNull;
+      if (match == null || match.tasks.isEmpty) return false;
+      return match.tasks.every(
+        (t) => t.isDone || doneTasks.contains(t.title.trim().toLowerCase()),
+      );
+    }
+
+    String stageDoneSubtitle(String id, String fallback) {
+      final match = allStagesData.where((s) => s.id == id).firstOrNull;
+      if (match == null || match.tasks.isEmpty) return fallback;
+      final doneCount = match.tasks
+          .where((t) =>
+              t.isDone || doneTasks.contains(t.title.trim().toLowerCase()))
+          .length;
+      if (doneCount == 0) return fallback;
+      if (doneCount >= match.tasks.length) {
+        return 'Done · $doneCount of ${match.tasks.length}';
+      }
+      return 'In progress · $doneCount of ${match.tasks.length}';
+    }
     final destinationCity = onboardingState.city.isNotEmpty
         ? onboardingState.city
         : 'Mississauga';
@@ -174,140 +199,154 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> {
                         stageId: '1',
                         stageNumber: 1,
                         title: 'Status & arrival documents',
-                        subtitle: doneStages.contains('1')
+                        subtitle: isStageComplete('1')
                             ? 'Done · 3 of 3'
                             : '3 tasks · arrival documents',
-                        subtitleColor: doneStages.contains('1')
+                        subtitleColor: isStageComplete('1')
                             ? AppColors.secondary
                             : AppColors.dark300,
-                        isDone: doneStages.contains('1'),
-                        isInProgress: !doneStages.contains('1'),
+                        isDone: isStageComplete('1'),
+                        isInProgress: !isStageComplete('1'),
                       ),
                       _buildTimelineStage(
                         context,
                         stageId: '2',
                         stageNumber: 2,
                         title: 'Paperwork',
-                        subtitle: doneStages.contains('2')
-                            ? 'Done · 4 of 4'
-                            : 'In progress · 1 of 4 · SIN, health cards, tax',
-                        subtitleColor: doneStages.contains('2')
+                        subtitle: stageDoneSubtitle(
+                          '2',
+                          'In progress · 1 of 4 · SIN, health cards, tax',
+                        ),
+                        subtitleColor: isStageComplete('2')
                             ? AppColors.secondary
                             : AppColors.red,
-                        isDone: doneStages.contains('2'),
-                        isInProgress: !doneStages.contains('2'),
+                        isDone: isStageComplete('2'),
+                        isInProgress: !isStageComplete('2'),
                       ),
                       _buildTimelineStage(
                         context,
                         stageId: '3',
                         stageNumber: 3,
                         title: 'Housing',
-                        subtitle: doneStages.contains('3')
-                            ? 'Done · 8 of 8'
-                            : '8 tasks · finding a place, lease, moving in',
-                        subtitleColor: doneStages.contains('3')
+                        subtitle: stageDoneSubtitle(
+                          '3',
+                          '8 tasks · finding a place, lease, moving in',
+                        ),
+                        subtitleColor: isStageComplete('3')
                             ? AppColors.secondary
                             : AppColors.dark300,
-                        isDone: doneStages.contains('3'),
-                        isInProgress: false,
+                        isDone: isStageComplete('3'),
+                        isInProgress: !isStageComplete('3') &&
+                            stageDoneSubtitle('3', '') != '',
                       ),
                       _buildTimelineStage(
                         context,
                         stageId: '4',
                         stageNumber: 4,
                         title: 'School, college & university',
-                        subtitle: doneStages.contains('4')
-                            ? 'Done · 16 of 16'
-                            : '16 tasks · Sami, Nour, Yasmin',
-                        subtitleColor: doneStages.contains('4')
+                        subtitle: stageDoneSubtitle(
+                          '4',
+                          '16 tasks · Sami, Nour, Yasmin',
+                        ),
+                        subtitleColor: isStageComplete('4')
                             ? AppColors.secondary
                             : AppColors.dark300,
-                        isDone: doneStages.contains('4'),
-                        isInProgress: false,
+                        isDone: isStageComplete('4'),
+                        isInProgress: !isStageComplete('4') &&
+                            stageDoneSubtitle('4', '') != '',
                       ),
                       _buildTimelineStage(
                         context,
                         stageId: '5',
                         stageNumber: 5,
                         title: 'Car & driving',
-                        subtitle: doneStages.contains('5')
-                            ? 'Done · 9 of 9'
-                            : '9 tasks · Layla, Omar',
-                        subtitleColor: doneStages.contains('5')
+                        subtitle: stageDoneSubtitle('5', '9 tasks · Layla, Omar'),
+                        subtitleColor: isStageComplete('5')
                             ? AppColors.secondary
                             : AppColors.dark300,
-                        isDone: doneStages.contains('5'),
-                        isInProgress: false,
+                        isDone: isStageComplete('5'),
+                        isInProgress: !isStageComplete('5') &&
+                            stageDoneSubtitle('5', '') != '',
                       ),
                       _buildTimelineStage(
                         context,
                         stageId: '6',
                         stageNumber: 6,
                         title: 'Insurance',
-                        subtitle: doneStages.contains('6')
-                            ? 'Done · 5 of 5'
-                            : '5 tasks · auto, tenant, health gap, benefits',
-                        subtitleColor: doneStages.contains('6')
+                        subtitle: stageDoneSubtitle(
+                          '6',
+                          '5 tasks · auto, tenant, health gap, benefits',
+                        ),
+                        subtitleColor: isStageComplete('6')
                             ? AppColors.secondary
                             : AppColors.dark300,
-                        isDone: doneStages.contains('6'),
-                        isInProgress: false,
+                        isDone: isStageComplete('6'),
+                        isInProgress: !isStageComplete('6') &&
+                            stageDoneSubtitle('6', '') != '',
                       ),
                       _buildTimelineStage(
                         context,
                         stageId: '7',
                         stageNumber: 7,
                         title: 'Health care',
-                        subtitle: doneStages.contains('7')
-                            ? 'Done · 8 of 8'
-                            : '8 tasks · family doctor, clinics, prescriptions',
-                        subtitleColor: doneStages.contains('7')
+                        subtitle: stageDoneSubtitle(
+                          '7',
+                          '8 tasks · family doctor, clinics, prescriptions',
+                        ),
+                        subtitleColor: isStageComplete('7')
                             ? AppColors.secondary
                             : AppColors.dark300,
-                        isDone: doneStages.contains('7'),
-                        isInProgress: false,
+                        isDone: isStageComplete('7'),
+                        isInProgress: !isStageComplete('7') &&
+                            stageDoneSubtitle('7', '') != '',
                       ),
                       _buildTimelineStage(
                         context,
                         stageId: '8',
                         stageNumber: 8,
                         title: 'Money & benefits',
-                        subtitle: doneStages.contains('8')
-                            ? 'Done · 8 of 8'
-                            : '8 tasks · bank, credit, benefits, taxes',
-                        subtitleColor: doneStages.contains('8')
+                        subtitle: stageDoneSubtitle(
+                          '8',
+                          '8 tasks · bank, credit, benefits, taxes',
+                        ),
+                        subtitleColor: isStageComplete('8')
                             ? AppColors.secondary
                             : AppColors.dark300,
-                        isDone: doneStages.contains('8'),
-                        isInProgress: false,
+                        isDone: isStageComplete('8'),
+                        isInProgress: !isStageComplete('8') &&
+                            stageDoneSubtitle('8', '') != '',
                       ),
                       _buildTimelineStage(
                         context,
                         stageId: '9',
                         stageNumber: 9,
                         title: 'Work & credentials',
-                        subtitle: doneStages.contains('9')
-                            ? 'Done · 8 of 8'
-                            : '8 tasks · résumé, rights, P.Eng. licence',
-                        subtitleColor: doneStages.contains('9')
+                        subtitle: stageDoneSubtitle(
+                          '9',
+                          '8 tasks · résumé, rights, P.Eng. licence',
+                        ),
+                        subtitleColor: isStageComplete('9')
                             ? AppColors.secondary
                             : AppColors.dark300,
-                        isDone: doneStages.contains('9'),
-                        isInProgress: false,
+                        isDone: isStageComplete('9'),
+                        isInProgress: !isStageComplete('9') &&
+                            stageDoneSubtitle('9', '') != '',
                       ),
                       _buildTimelineStage(
                         context,
                         stageId: '10',
                         stageNumber: 10,
                         title: 'Community & belonging',
-                        subtitle: doneStages.contains('10')
-                            ? 'Done · 2 of 2'
-                            : '2 tasks · library, local groups',
-                        subtitleColor: doneStages.contains('10')
+                        subtitle: stageDoneSubtitle(
+                          '10',
+                          '2 tasks · library, local groups',
+                        ),
+                        subtitleColor: isStageComplete('10')
                             ? AppColors.secondary
                             : AppColors.dark300,
-                        isDone: doneStages.contains('10'),
-                        isInProgress: false,
+                        isDone: isStageComplete('10'),
+                        isInProgress: !isStageComplete('10') &&
+                            stageDoneSubtitle('10', '') != '',
                       ),
                     ],
                   ),
@@ -331,34 +370,31 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> {
     required bool isDone,
     required bool isInProgress,
   }) {
-    final Widget indicator = GestureDetector(
-      onTap: () => ref.read(stageDoneProvider.notifier).toggle(stageId),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 240),
-        curve: Curves.easeOut,
-        width: 32,
-        height: 32,
-        decoration: BoxDecoration(
-          color: isDone
-              ? AppColors.secondary
-              : isInProgress
-                  ? AppColors.primary
-                  : AppColors.dark50,
-          shape: BoxShape.circle,
-        ),
-        alignment: Alignment.center,
-        child: isDone
-            ? const Icon(Icons.check_rounded, size: 17, color: Colors.white)
-            : Text(
-                '$stageNumber',
-                style: TextStyle(
-                  fontFamily: AppTypography.fontBody,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w700,
-                  color: isInProgress ? Colors.white : AppColors.dark300,
-                ),
-              ),
+    final Widget indicator = AnimatedContainer(
+      duration: const Duration(milliseconds: 240),
+      curve: Curves.easeOut,
+      width: 32,
+      height: 32,
+      decoration: BoxDecoration(
+        color: isDone
+            ? AppColors.secondary
+            : isInProgress
+                ? AppColors.primary
+                : AppColors.dark50,
+        shape: BoxShape.circle,
       ),
+      alignment: Alignment.center,
+      child: isDone
+          ? const Icon(Icons.check_rounded, size: 17, color: Colors.white)
+          : Text(
+              '$stageNumber',
+              style: TextStyle(
+                fontFamily: AppTypography.fontBody,
+                fontSize: 13,
+                fontWeight: FontWeight.w700,
+                color: isInProgress ? Colors.white : AppColors.dark300,
+              ),
+            ),
     );
 
     return InkWell(

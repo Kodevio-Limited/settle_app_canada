@@ -4,14 +4,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 class StageDoneNotifier extends StateNotifier<Set<String>> {
   StageDoneNotifier() : super(const {'1'});
 
-  void toggle(String stageId) {
-    final next = Set<String>.from(state);
-    if (!next.add(stageId)) {
-      next.remove(stageId);
-    }
-    state = next;
-  }
-
   void markDone(String stageId) {
     state = {...state, stageId};
   }
@@ -31,21 +23,28 @@ class TaskDoneNotifier extends StateNotifier<Set<String>> {
     if (key.isEmpty) return;
     state = {...state, key};
   }
-
-  void toggle(String title) {
-    final key = title.trim().toLowerCase();
-    if (key.isEmpty) return;
-    final next = Set<String>.from(state);
-    if (!next.add(key)) {
-      next.remove(key);
-    }
-    state = next;
-  }
 }
 
 final taskDoneProvider =
     StateNotifierProvider<TaskDoneNotifier, Set<String>>(
   (ref) => TaskDoneNotifier(),
+);
+
+/// Tracks which family members completed a task (lowercased title -> member set).
+class TaskMemberDoneNotifier extends StateNotifier<Map<String, Set<String>>> {
+  TaskMemberDoneNotifier() : super(const {});
+
+  void markMembersDone(String title, Set<String> members) {
+    final key = title.trim().toLowerCase();
+    if (key.isEmpty || members.isEmpty) return;
+    final prev = state[key] ?? const <String>{};
+    state = {...state, key: {...prev, ...members}};
+  }
+}
+
+final taskMemberDoneProvider =
+    StateNotifierProvider<TaskMemberDoneNotifier, Map<String, Set<String>>>(
+  (ref) => TaskMemberDoneNotifier(),
 );
 
 /// Remembers the Stage ID and exact StageTask title that opened a task flow.

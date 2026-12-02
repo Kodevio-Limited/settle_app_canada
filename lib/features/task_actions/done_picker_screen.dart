@@ -157,15 +157,29 @@ class _DonePickerScreenState extends ConsumerState<DonePickerScreen> {
 
                   SettleButton(
                     label: 'Save',
-                    onPressed: () {
-                      final notifier = ref.read(taskDoneProvider.notifier);
-                      notifier.markDone(widget.taskTitle);
-                      final originTitle = ref.read(lastOpenedTaskTitleProvider);
-                      if (originTitle != null) {
-                        notifier.markDone(originTitle);
-                      }
-                      context.push('/task-done');
-                    },
+                    onPressed: _selectedPeople.isEmpty
+                        ? null
+                        : () {
+                            final taskNotifier =
+                                ref.read(taskDoneProvider.notifier);
+                            final memberNotifier =
+                                ref.read(taskMemberDoneProvider.notifier);
+                            taskNotifier.markDone(widget.taskTitle);
+                            memberNotifier.markMembersDone(
+                              widget.taskTitle,
+                              _selectedPeople,
+                            );
+                            final originTitle =
+                                ref.read(lastOpenedTaskTitleProvider);
+                            if (originTitle != null) {
+                              taskNotifier.markDone(originTitle);
+                              memberNotifier.markMembersDone(
+                                originTitle,
+                                _selectedPeople,
+                              );
+                            }
+                            context.push('/task-done');
+                          },
                   ),
                 ],
               ),

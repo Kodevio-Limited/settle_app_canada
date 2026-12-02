@@ -75,24 +75,6 @@ class StageDetailScreen extends ConsumerWidget {
                     context.go('/journey');
                   }
                 },
-                trailing: AnimatedContainer(
-                  duration: const Duration(milliseconds: 220),
-                  decoration: BoxDecoration(
-                    color: isStageDone ? AppColors.secondary : AppColors.dark50,
-                    shape: BoxShape.circle,
-                  ),
-                  child: IconButton(
-                    tooltip: isStageDone ? 'Stage done' : 'Mark stage done',
-                    icon: Icon(
-                      Icons.check_rounded,
-                      size: 20,
-                      color: isStageDone ? Colors.white : AppColors.dark200,
-                    ),
-                    onPressed: () {
-                      ref.read(stageDoneProvider.notifier).toggle(stage.id);
-                    },
-                  ),
-                ),
               ),
               const SizedBox(height: 16),
 
@@ -335,11 +317,7 @@ class StageDetailScreen extends ConsumerWidget {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            GestureDetector(
-              onTap: () =>
-                  ref.read(taskDoneProvider.notifier).toggle(task.title),
-              child: badgeWidget,
-            ),
+            badgeWidget,
             const SizedBox(width: 12),
             Expanded(
               child: Column(

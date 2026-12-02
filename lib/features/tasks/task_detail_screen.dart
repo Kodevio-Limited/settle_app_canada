@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../core/router/navigation_helpers.dart';
 import '../../core/theme/app_colors.dart';
@@ -6,9 +7,10 @@ import '../../core/theme/app_typography.dart';
 import '../../core/utils/map_launcher.dart';
 import '../../core/widgets/figma_onboarding_widgets.dart';
 import '../../core/widgets/settle_button.dart';
+import '../journey/providers/journey_progress_provider.dart';
 import 'models/task_data.dart';
 
-class TaskDetailScreen extends StatefulWidget {
+class TaskDetailScreen extends ConsumerStatefulWidget {
   final String taskId;
   final TaskModel? initialTask;
 
@@ -19,10 +21,10 @@ class TaskDetailScreen extends StatefulWidget {
   });
 
   @override
-  State<TaskDetailScreen> createState() => _TaskDetailScreenState();
+  ConsumerState<TaskDetailScreen> createState() => _TaskDetailScreenState();
 }
 
-class _TaskDetailScreenState extends State<TaskDetailScreen> {
+class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
   late TaskModel task;
   late Set<int> checkedItems;
   late bool isDone;
@@ -750,12 +752,56 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
                 const SizedBox(height: 20),
               ],
 
-              // Action buttons (if not done)
-              if (!isDone) ...[
-                SettleButton(
-                  label: 'Mark as done',
-                  onPressed: () => context.push('/done-picker', extra: task.title),
-                ),
+              // Live completion status from DonePicker
+              Builder(
+                builder: (context) {
+                  final key = task.title.trim().toLowerCase();
+                  final doneTasks = ref.watch(taskDoneProvider);
+                  final doneMembers =
+                      ref.watch(taskMemberDoneProvider)[key] ?? const <String>{};
+                  final taskIsDone = isDone || doneTasks.contains(key);
+                  final allMembersDone = doneMembers.containsAll(
+                    const {'Layla', 'Omar', 'Yasmin'},
+                  );
+
+                  if (!taskIsDone) {
+                    return SettleButton(
+                      label: 'Mark as done',
+                      onPressed: () =>
+                          context.push('/done-picker', extra: task.title),
+                    );
+                  }
+
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      FigmaNoticeBanner(
+                        child: Text(
+                          doneMembers.isNotEmpty
+                              ? 'Marked as done for: ${doneMembers.join(', ')}'
+                              : 'Marked as done',
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      SettleButton(
+                        label: allMembersDone
+                            ? 'Marked as done'
+                            : 'Mark for another member',
+                        onPressed: allMembersDone
+                            ? null
+                            : () => context.push(
+                                  '/done-picker',
+                                  extra: task.title,
+                                ),
+                      ),
+                    ],
+                  );
+                },
+              ),
+              if (!isDone &&
+                  !ref
+                      .watch(taskDoneProvider)
+                      .contains(task.title.trim().toLowerCase())) ...[
                 const SizedBox(height: 10),
                 Row(
                   children: [

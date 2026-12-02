@@ -228,3 +228,4 @@ class _BulletSectionCard extends StatelessWidget {
     );
   }
 }
+
