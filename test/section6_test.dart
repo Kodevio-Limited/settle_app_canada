@@ -38,6 +38,16 @@ void main() {
 
       expect(find.textContaining('Only you see this household'), findsOneWidget);
 
+      // Header '+' button and single 'Add New member' button are removed
+      expect(find.byTooltip('Add family member'), findsNothing);
+      expect(find.text('Add New member'), findsNothing);
+
+      // Four member-type action pills matching household setup
+      expect(find.text('+ Child'), findsOneWidget);
+      expect(find.text('+ Partner'), findsOneWidget);
+      expect(find.text('+ Parent or other'), findsOneWidget);
+      expect(find.text('+ Adult child'), findsOneWidget);
+
       // No family member card should be auto-selected with a highlight border
       for (final member in ['Layla', 'Omar', 'Yasmin', 'Sami', 'Nour']) {
         final cardFinder = find.ancestor(

@@ -121,7 +121,7 @@ class FamilyScreen extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    // Figma Top Header with Back and Add button
+                    // Figma Top Header with Back button
                     FigmaSubPageHeader(
                       title: 'Family',
                       onBack: () {
@@ -131,15 +131,6 @@ class FamilyScreen extends StatelessWidget {
                           context.go('/settings');
                         }
                       },
-                      trailing: FigmaCircleActionButton(
-                        icon: const Icon(
-                          Icons.add_rounded,
-                          size: 22,
-                          color: AppColors.primary,
-                        ),
-                        tooltip: 'Add family member',
-                        onPressed: () => context.push('/onboarding/add-adult'),
-                      ),
                     ),
                     const SizedBox(height: 6),
                     const Text(
@@ -319,10 +310,27 @@ class FamilyScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: 14),
 
-                    FigmaDashedWideButton(
-                      label: 'Add New member',
-                      leadingIcon: Icons.add_rounded,
-                      onTap: () => context.push('/onboarding/add-adult'),
+                    Wrap(
+                      spacing: 10,
+                      runSpacing: 10,
+                      children: [
+                        FigmaDashedActionPill(
+                          label: '+ Child',
+                          onTap: () => context.push('/add-child'),
+                        ),
+                        FigmaDashedActionPill(
+                          label: '+ Partner',
+                          onTap: () => context.push('/add-adult?type=Partner or spouse'),
+                        ),
+                        FigmaDashedActionPill(
+                          label: '+ Parent or other',
+                          onTap: () => context.push('/add-adult?type=Parent'),
+                        ),
+                        FigmaDashedActionPill(
+                          label: '+ Adult child',
+                          onTap: () => context.push('/add-student'),
+                        ),
+                      ],
                     ),
                     const SizedBox(height: 14),
 
