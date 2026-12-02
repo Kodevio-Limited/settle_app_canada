@@ -388,7 +388,7 @@ class StageDetailScreen extends ConsumerWidget {
           _buildActionCard(
             title: 'Free settlement services near you',
             subtitle: '2 within 5 km · eligibility depends on status',
-            onTap: () {},
+            onTap: () => context.push('/nearby'),
           ),
           const SizedBox(height: 8),
           const Text(
@@ -407,7 +407,7 @@ class StageDetailScreen extends ConsumerWidget {
           _buildActionCard(
             title: 'Service Canada & ServiceOntario',
             subtitle: '5 offices within 10 km',
-            onTap: () {},
+            onTap: () => context.push('/nearby'),
           ),
           const SizedBox(height: 8),
           const Text(
@@ -430,7 +430,7 @@ class StageDetailScreen extends ConsumerWidget {
           _buildActionCard(
             title: 'Free tenant legal help near you',
             subtitle: 'Community legal clinics · 2 nearby',
-            onTap: () {},
+            onTap: () => context.push('/nearby'),
           ),
         ];
 
@@ -439,7 +439,7 @@ class StageDetailScreen extends ConsumerWidget {
           _buildActionCard(
             title: 'School registration offices near you',
             subtitle: 'Public and Catholic boards · 2 nearby',
-            onTap: () {},
+            onTap: () => context.push('/nearby'),
           ),
           const SizedBox(height: 10),
           FigmaSurfaceCard(
@@ -489,7 +489,7 @@ class StageDetailScreen extends ConsumerWidget {
           _buildActionCard(
             title: 'Campuses & admissions offices',
             subtitle: '3 within 15 km · visit days & advising',
-            onTap: () {},
+            onTap: () => context.push('/nearby'),
           ),
           const SizedBox(height: 8),
           const Text(
@@ -508,7 +508,7 @@ class StageDetailScreen extends ConsumerWidget {
           _buildActionCard(
             title: 'DriveTest centres near you',
             subtitle: '2 within 10 km · see hours & directions',
-            onTap: () {},
+            onTap: () => context.push('/nearby'),
           ),
           const SizedBox(height: 8),
           const Text(
@@ -586,9 +586,24 @@ class StageDetailScreen extends ConsumerWidget {
                   ),
                 ),
                 const SizedBox(height: 8),
-                _buildClinicRow('Walk-in clinics', '· 3 within 3 km', AppColors.primary),
-                _buildClinicRow('Health811', '· call 811 to talk to a nurse, 24/7', AppColors.primary),
-                _buildClinicRow('Emergency', '· call 911', AppColors.red),
+                _buildClinicRow(
+                  'Walk-in clinics',
+                  '· 3 within 3 km',
+                  AppColors.primary,
+                  onTap: () => context.push('/nearby'),
+                ),
+                _buildClinicRow(
+                  'Health811',
+                  '· call 811 to talk to a nurse, 24/7',
+                  AppColors.primary,
+                  onTap: () => context.push('/crisis'),
+                ),
+                _buildClinicRow(
+                  'Emergency',
+                  '· call 911',
+                  AppColors.red,
+                  onTap: () => context.push('/crisis'),
+                ),
               ],
             ),
           ),
@@ -706,7 +721,7 @@ class StageDetailScreen extends ConsumerWidget {
                 ),
                 const SizedBox(height: 12),
                 InkWell(
-                  onTap: () {},
+                  onTap: () => context.push('/budget-planner'),
                   borderRadius: BorderRadius.circular(30),
                   child: Container(
                     height: 46,
@@ -733,7 +748,7 @@ class StageDetailScreen extends ConsumerWidget {
           _buildActionCard(
             title: 'Free tax clinics near you',
             subtitle: 'Volunteer help with benefits & taxes',
-            onTap: () {},
+            onTap: () => context.push('/nearby'),
           ),
         ];
 
@@ -785,7 +800,7 @@ class StageDetailScreen extends ConsumerWidget {
           _buildActionCard(
             title: 'Employment Ontario centres',
             subtitle: '2 within 5 km · newcomer programs',
-            onTap: () {},
+            onTap: () => context.push('/nearby'),
           ),
           const SizedBox(height: 10),
           const FigmaNoticeBanner(
@@ -869,7 +884,7 @@ class StageDetailScreen extends ConsumerWidget {
           _buildActionCard(
             title: 'Libraries & community centres',
             subtitle: '4 within 5 km',
-            onTap: () {},
+            onTap: () => context.push('/nearby'),
           ),
         ];
 
@@ -973,43 +988,52 @@ class StageDetailScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildClinicRow(String title, String subtitle, Color color) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 6),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          RichText(
-            text: TextSpan(
-              style: const TextStyle(
-                fontFamily: AppTypography.fontBody,
-                fontSize: 15,
-                color: AppColors.primary,
-              ),
-              children: [
-                TextSpan(
-                  text: title,
-                  style: TextStyle(
-                    fontWeight: FontWeight.bold,
-                    color: color,
+  Widget _buildClinicRow(
+    String title,
+    String subtitle,
+    Color color, {
+    VoidCallback? onTap,
+  }) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(8),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 6),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            RichText(
+              text: TextSpan(
+                style: const TextStyle(
+                  fontFamily: AppTypography.fontBody,
+                  fontSize: 15,
+                  color: AppColors.primary,
+                ),
+                children: [
+                  TextSpan(
+                    text: title,
+                    style: TextStyle(
+                      fontWeight: FontWeight.bold,
+                      color: color,
+                    ),
                   ),
-                ),
-                TextSpan(
-                  text: ' $subtitle',
-                  style: const TextStyle(color: Color(0xFF5A5F6B)),
-                ),
-              ],
+                  TextSpan(
+                    text: ' $subtitle',
+                    style: const TextStyle(color: Color(0xFF5A5F6B)),
+                  ),
+                ],
+              ),
             ),
-          ),
-          Text(
-            '›',
-            style: TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.bold,
-              color: color,
+            Text(
+              '›',
+              style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+                color: color,
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
